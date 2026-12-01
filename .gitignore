@@ -1,0 +1,20 @@
+# PyCharm settings
+.idea/
+
+# Virtual environments
+.venv/
+venv/
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# Testing cache
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+
+# Operating system files
+.DS_Store
+Thumbs.db

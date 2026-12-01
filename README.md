@@ -1,0 +1,37 @@
+# Academic Pathway Optimizer
+
+## Overview
+
+Academic Pathway Optimizer is an academic planning application designed to help college students create efficient multi-semester degree plans while satisfying academic requirements, course prerequisites, course availability, and credit constraints.
+
+## Motivation
+
+Planning a college education can be challenging, particularly for students pursuing multiple majors or minors. This project aims to simplify academic planning through automated scheduling and optimization algorithms.
+
+## Planned Features
+
+- Course catalog management
+- Prerequisite validation
+- Semester credit management
+- Multi-semester academic plan generation
+- Course availability validation
+- Academic requirement tracking
+- Schedule optimization
+- Interactive web interface
+
+## Planned Technologies
+
+- Python
+- SQLite
+- FastAPI
+- HTML, CSS, and JavaScript
+- Pytest
+- Git and GitHub
+
+## Project Status
+
+Currently in development.
+
+## Author
+
+Cole Straka
