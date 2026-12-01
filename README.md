@@ -32,6 +32,29 @@ Planning a college education can be challenging, particularly for students pursu
 
 Currently in development.
 
+### Completed
+- Initial project setup and GitHub integration
+- Organized project package structure
+- Implemented Course class with type hints
+- Implemented semester availability checking
+- Implemented prerequisite detection
+- Created sample courses and manual tests
+
+### In Progress
+- Prerequisite eligibility checking
+- Course model development
+
+### Upcoming
+- Automated unit testing with Pytest
+- Course catalog management
+- Prerequisite dependency graphs
+- Academic plan validation
+- Multi-semester plan generation
+- Schedule optimization
+- SQLite database integration
+- FastAPI backend
+- Web-based user interface
+
 ## Author
 
 Cole Straka
