@@ -36,17 +36,15 @@ Currently in development.
 - Initial project setup and GitHub integration
 - Organized project package structure
 - Implemented Course class with type hints
-- Implemented semester availability checking
-- Implemented prerequisite detection
-- Created sample courses and manual tests
-
-### In Progress
-- Prerequisite eligibility checking
-- Course model development
-
-### Upcoming
+- Semester availability checking
+- Prerequisite detection and eligibility checking
 - Automated unit testing with Pytest
+- Six passing unit tests covering core Course functionality
+- Refactored unit tests using reusable Pytest fixtures
+
+### Up Next
 - Course catalog management
+- Course searching and filtering
 - Prerequisite dependency graphs
 - Academic plan validation
 - Multi-semester plan generation
