@@ -56,6 +56,15 @@ Currently in development.
 - Six passing unit tests covering core Course functionality
 - Refactored unit tests using reusable Pytest fixtures
 
+- Course catalog management using hash-based dictionaries
+- Course insertion, retrieval, and removal
+- Duplicate course ID prevention
+- Semester availability filtering
+- Academic requirement filtering
+- Prerequisite-based course eligibility
+- Shared Pytest fixtures using conftest.py
+- 24 automated unit tests
+
 ### Up Next
 - Course catalog management
 - Course searching and filtering
