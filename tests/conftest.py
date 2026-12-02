@@ -7,6 +7,7 @@ for consistent testing across multiple test modules.
 import pytest
 
 from models.course import Course
+from models.student import Student
 
 @pytest.fixture
 def cs1():
@@ -55,3 +56,24 @@ def discrete_math():
         requirements=["Computer Science"],
         offered_semesters=["Fall", "Spring"]
     )
+
+@pytest.fixture
+def student_data():
+    """Provide valid student data for testing."""
+    return {
+        "student_id": "S001",
+        "name": "Test Student",
+        "majors": ["Computer Science", "Music"],
+        "minors": ["Religion"],
+        "completed_courses": {"MCS-101", "MCS-102"},
+        "graduation_year": 2028,
+        "graduation_semester": "Fall",
+        "min_credits_per_semester": 12.0,
+        "max_credits_per_semester": 18.0
+    }
+
+
+@pytest.fixture
+def student(student_data):
+    """Provide a valid Student object for testing."""
+    return Student(**student_data)

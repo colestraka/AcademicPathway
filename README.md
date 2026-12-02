@@ -47,12 +47,15 @@ readability, maintainability, correctness, and scalability.
 Currently in development.
 
 ### Automated Testing
-- 54 passing unit tests using pytest.
+- 95 passing unit tests using pytest.
 - 6 Course model tests.
 - 18 CourseCatalog tests.
 - 30 PrerequisiteGraph tests.
+- 41 Student model tests.
 - Reusable pytest fixtures.
+- Parameterized testing.
 - Edge case, exception, and regression testing.
+- Cross-model integration testing.
 
 ### Completed
 - Initial project setup and GitHub integration
@@ -84,6 +87,17 @@ Currently in development.
 - Efficient queue operations using collections.deque.
 - O(V + E) graph traversal and topological sorting.
 - Automated testing of graph algorithms and edge cases.
+
+### Student Model
+- Support for multiple majors and minors.
+- Completed course tracking using sets.
+- Custom graduation year and semester.
+- Configurable minimum and maximum semester credit limits.
+- Constructor validation and input normalization.
+- Defensive copying of mutable collections.
+- Major, minor, and completed course management.
+- Completed credit calculation through CourseCatalog integration.
+- Efficient completed course membership checks.
 
 ### Up Next
 - Course catalog management
