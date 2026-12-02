@@ -1,0 +1,1 @@
+"""Algorithms for academic planning and optimization."""

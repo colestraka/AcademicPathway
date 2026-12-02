@@ -46,6 +46,14 @@ readability, maintainability, correctness, and scalability.
 
 Currently in development.
 
+### Automated Testing
+- 54 passing unit tests using pytest.
+- 6 Course model tests.
+- 18 CourseCatalog tests.
+- 30 PrerequisiteGraph tests.
+- Reusable pytest fixtures.
+- Edge case, exception, and regression testing.
+
 ### Completed
 - Initial project setup and GitHub integration
 - Organized project package structure
@@ -64,6 +72,18 @@ Currently in development.
 - Prerequisite-based course eligibility
 - Shared Pytest fixtures using conftest.py
 - 24 automated unit tests
+
+### Prerequisite Graph
+- Directed graph representation of course prerequisites.
+- Forward and reverse adjacency lists using dictionaries and sets.
+- Validation of missing prerequisite references.
+- Direct prerequisite and dependent course retrieval.
+- Recursive depth-first search for indirect prerequisites.
+- Circular dependency detection using DFS.
+- Topological sorting using Kahn's algorithm.
+- Efficient queue operations using collections.deque.
+- O(V + E) graph traversal and topological sorting.
+- Automated testing of graph algorithms and edge cases.
 
 ### Up Next
 - Course catalog management

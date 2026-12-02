@@ -44,3 +44,14 @@ def cs3():
         offered_semesters=["Fall"]
     )
 
+@pytest.fixture
+def discrete_math():
+    """Provide a Discrete Mathematics course for testing."""
+    return Course(
+        course_id="MCS-201",
+        name="Discrete Mathematics",
+        credits=4.0,
+        prerequisites=[],
+        requirements=["Computer Science"],
+        offered_semesters=["Fall", "Spring"]
+    )
