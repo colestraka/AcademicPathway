@@ -28,6 +28,20 @@ Planning a college education can be challenging, particularly for students pursu
 - Pytest
 - Git and GitHub
 
+## Development Standards
+
+This project follows software engineering practices focused on
+readability, maintainability, correctness, and scalability.
+
+- PEP 8 Python coding conventions
+- Google-style docstrings
+- Type hints for function parameters and return values
+- Meaningful comments explaining non-obvious logic
+- Separation of concerns and modular architecture
+- Automated unit testing with Pytest
+- Reusable test fixtures
+- Incremental development and descriptive Git commits
+
 ## Project Status
 
 Currently in development.
