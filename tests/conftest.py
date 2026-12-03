@@ -22,6 +22,14 @@ from models.semester_plan import SemesterPlan
 
 from models.academic_plan import AcademicPlan
 
+from algorithms.plan_validator import PlanValidator
+
+from models.validation_result import (
+    ValidationIssueType,
+    ValidationIssue,
+    ValidationResult
+)
+
 @pytest.fixture
 def cs1():
     """Create a sample course with no prerequisites."""
@@ -233,3 +241,57 @@ def populated_academic_plan(
     empty_academic_plan.add_semester(spring_2028)
 
     return empty_academic_plan
+
+@pytest.fixture
+def empty_validation_result():
+    """Provide an empty validation result for testing."""
+    return ValidationResult()
+
+
+@pytest.fixture
+def prerequisite_issue():
+    """Provide a missing prerequisite validation issue."""
+    return ValidationIssue(
+        issue_type=ValidationIssueType.MISSING_PREREQUISITE,
+        message="MCS-301 requires MCS-102.",
+        course_id="MCS-301",
+        year=2027,
+        semester="Fall"
+    )
+
+
+@pytest.fixture
+def duplicate_issue():
+    """Provide a duplicate course validation issue."""
+    return ValidationIssue(
+        issue_type=ValidationIssueType.DUPLICATE_COURSE,
+        message="MCS-101 is already scheduled.",
+        course_id="MCS-101",
+        year=2028,
+        semester="Spring"
+    )
+
+
+@pytest.fixture
+def populated_validation_result(
+    empty_validation_result,
+    prerequisite_issue,
+    duplicate_issue
+):
+    """Provide a validation result containing multiple issues."""
+    empty_validation_result.add_issue(prerequisite_issue)
+    empty_validation_result.add_issue(duplicate_issue)
+
+    return empty_validation_result
+
+@pytest.fixture
+def validator(requirement_catalog):
+    """Provide a validator using the test course catalog."""
+    return PlanValidator(requirement_catalog)
+
+
+@pytest.fixture
+def planning_student(student_data):
+    """Provide a student who has not completed any courses."""
+    student_data["completed_courses"] = set()
+    return Student(**student_data)

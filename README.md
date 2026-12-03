@@ -153,6 +153,32 @@ The project currently contains 303 passing unit tests.
 - Supports multiple alternative plans for individual students.
 - Includes comprehensive unit testing and input validation.
 
+### Academic Plan Validation
+
+The PlanValidator evaluates multi-semester academic plans
+against academic constraints and produces structured
+validation results.
+
+Supported validation rules:
+- Student and academic plan association
+- Graduation deadlines
+- Semester credit limits
+- Course existence and semester availability
+- Duplicate course detection
+- Previously completed course detection
+- Prerequisite satisfaction and chronological ordering
+- Projected degree requirement completion
+
+Implementation concepts:
+- Dependency injection
+- Encapsulation and abstraction
+- Single Responsibility Principle
+- Enumerations and immutable dataclasses
+- Set operations and efficient membership checks
+- Shallow copying and state preservation
+- Polymorphic degree requirement evaluation
+- Structured validation reporting
+
 ### Up Next
 - Course catalog management
 - Course searching and filtering
