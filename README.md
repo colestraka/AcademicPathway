@@ -48,7 +48,7 @@ Currently in development.
 
 ### Automated Testing
 
-The project currently contains 180 passing unit tests.
+The project currently contains 239 passing unit tests.
 
 | Component | Tests |
 |-----------|------:|
@@ -58,7 +58,8 @@ The project currently contains 180 passing unit tests.
 | Student | 41 |
 | DegreeRequirement | 46 |
 | DegreeProgram | 39 |
-| **Total** | **180** |
+| SemesterPlan | 59 |
+| **Total** | **239** |
 
 ### Completed
 - Initial project setup and GitHub integration
@@ -124,6 +125,19 @@ The project currently contains 180 passing unit tests.
 - Validates course references and credit requirement feasibility.
 - Uses inheritance to share common validation logic.
 - Follows the Single Responsibility and Open-Closed principles.
+
+### Semester Planning
+
+- Represents individual academic semesters and calendar years.
+- Stores scheduled courses using dictionaries.
+- Prevents duplicate course scheduling within a semester.
+- Enforces semester-specific course availability.
+- Enforces maximum credit limits during course scheduling.
+- Dynamically calculates total credits and remaining capacity.
+- Validates minimum and maximum credit requirements.
+- Supports intermediate schedules for future backtracking algorithms.
+- Separates course eligibility checks from schedule modification.
+- Includes comprehensive input validation and error handling.
 
 ### Up Next
 - Course catalog management

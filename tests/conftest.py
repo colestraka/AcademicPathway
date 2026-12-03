@@ -18,6 +18,8 @@ from models.course_catalog import CourseCatalog
 
 from models.degree_program import DegreeProgram, ProgramType
 
+from models.semester_plan import SemesterPlan
+
 @pytest.fixture
 def cs1():
     """Create a sample course with no prerequisites."""
@@ -156,3 +158,23 @@ def degree_program(
     empty_program.add_requirement(credit_requirement)
 
     return empty_program
+
+
+@pytest.fixture
+def empty_semester():
+    """Provide an empty semester plan for testing."""
+    return SemesterPlan(
+        year=2027,
+        semester="Fall",
+        min_credits=8.0,
+        max_credits=16.0
+    )
+
+
+@pytest.fixture
+def populated_semester(empty_semester, cs1, discrete_math):
+    """Provide a semester containing two scheduled courses."""
+    empty_semester.add_course(cs1)
+    empty_semester.add_course(discrete_math)
+
+    return empty_semester
