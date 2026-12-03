@@ -16,6 +16,8 @@ from models.degree_requirement import (
 )
 from models.course_catalog import CourseCatalog
 
+from models.degree_program import DegreeProgram, ProgramType
+
 @pytest.fixture
 def cs1():
     """Create a sample course with no prerequisites."""
@@ -129,3 +131,28 @@ def credit_requirement():
         },
         min_credits=8.0
     )
+
+@pytest.fixture
+def empty_program():
+    """Provide an empty academic degree program."""
+    return DegreeProgram(
+        program_id="CS-MAJOR",
+        name="Computer Science",
+        program_type=ProgramType.MAJOR,
+        description="Computer science degree program."
+    )
+
+
+@pytest.fixture
+def degree_program(
+    empty_program,
+    required_requirement,
+    elective_requirement,
+    credit_requirement
+):
+    """Provide a degree program containing all requirement types."""
+    empty_program.add_requirement(required_requirement)
+    empty_program.add_requirement(elective_requirement)
+    empty_program.add_requirement(credit_requirement)
+
+    return empty_program

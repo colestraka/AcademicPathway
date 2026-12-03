@@ -47,17 +47,18 @@ readability, maintainability, correctness, and scalability.
 Currently in development.
 
 ### Automated Testing
-- 133 passing unit tests using pytest.
-- 6 Course model tests.
-- 18 CourseCatalog tests.
-- 30 PrerequisiteGraph tests.
-- 41 Student model tests.
-- 38 DegreeRequirement tests.
-- Reusable pytest fixtures.
-- Parameterized testing.
-- Edge case, exception, and regression testing.
-- Cross-model integration testing.
-- Inheritance and polymorphism testing.
+
+The project currently contains 180 passing unit tests.
+
+| Component | Tests |
+|-----------|------:|
+| Course | 6 |
+| CourseCatalog | 18 |
+| PrerequisiteGraph | 30 |
+| Student | 41 |
+| DegreeRequirement | 46 |
+| DegreeProgram | 39 |
+| **Total** | **180** |
 
 ### Completed
 - Initial project setup and GitHub integration
@@ -110,6 +111,19 @@ Currently in development.
 - Constructor validation and defensive copying.
 - Abstract method enforcement.
 - Extensible architecture following the Open-Closed Principle.
+
+### Degree Program Management
+
+- Supports majors, minors, and general education programs.
+- Uses enumerations to represent academic program types.
+- Stores degree requirements in a dictionary for efficient retrieval.
+- Supports adding, removing, and retrieving degree requirements.
+- Evaluates program completion through polymorphic requirement evaluation.
+- Identifies satisfied and unsatisfied requirements.
+- Calculates requirement completion percentages.
+- Validates course references and credit requirement feasibility.
+- Uses inheritance to share common validation logic.
+- Follows the Single Responsibility and Open-Closed principles.
 
 ### Up Next
 - Course catalog management

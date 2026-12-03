@@ -64,6 +64,45 @@ class DegreeRequirement(ABC):
         """
         pass
 
+    @abstractmethod
+    def validate(self, catalog: CourseCatalog) -> None:
+        """Validate the requirement against the course catalog.
+
+        Args:
+            catalog: Catalog containing available courses.
+
+        Raises:
+            ValueError: If the requirement is invalid or impossible
+                to satisfy based on the catalog.
+        """
+        pass
+
+    def _validate_course_ids(
+        self,
+        course_ids: set[str],
+        catalog: CourseCatalog
+    ) -> None:
+        """Verify that all specified courses exist in the catalog.
+
+        Args:
+            course_ids: Course identifiers to validate.
+            catalog: Catalog containing available courses.
+
+        Raises:
+            ValueError: If any course IDs are missing from the catalog.
+        """
+        missing_courses = {
+            course_id
+            for course_id in course_ids
+            if not catalog.contains_course(course_id)
+        }
+
+        if missing_courses:
+            raise ValueError(
+                f"Requirement {self.requirement_id} references "
+                f"missing courses: {sorted(missing_courses)}."
+            )
+
 
 class RequiredCourseRequirement(DegreeRequirement):
     """Represents a requirement to complete all specified courses.
@@ -117,6 +156,20 @@ class RequiredCourseRequirement(DegreeRequirement):
         """
         return self.required_courses.issubset(
             student.completed_courses
+        )
+
+    def validate(self, catalog: CourseCatalog) -> None:
+        """Validate all required courses against the catalog.
+
+        Args:
+            catalog: Catalog containing available courses.
+
+        Raises:
+            ValueError: If any required courses are missing.
+        """
+        self._validate_course_ids(
+            self.required_courses,
+            catalog
         )
 
 class ElectiveRequirement(DegreeRequirement):
@@ -190,6 +243,20 @@ class ElectiveRequirement(DegreeRequirement):
         )
 
         return len(matching_courses) >= self.min_courses
+
+    def validate(self, catalog: CourseCatalog) -> None:
+        """Validate all eligible elective courses against the catalog.
+
+        Args:
+            catalog: Catalog containing available courses.
+
+        Raises:
+            ValueError: If any eligible courses are missing.
+        """
+        self._validate_course_ids(
+            self.eligible_courses,
+            catalog
+        )
 
 
 class CreditRequirement(DegreeRequirement):
@@ -273,4 +340,38 @@ class CreditRequirement(DegreeRequirement):
             total_credits += course.credits
 
         return total_credits >= self.min_credits
+
+    def validate(self, catalog: CourseCatalog) -> None:
+        """Validate eligible courses and available credits.
+
+        Args:
+            catalog: Catalog containing available courses.
+
+        Raises:
+            ValueError: If eligible courses are missing or the
+                minimum credits exceed the available credits.
+        """
+        self._validate_course_ids(
+            self.eligible_courses,
+            catalog
+        )
+
+        available_credits = 0.0
+
+        for course_id in self.eligible_courses:
+            course = catalog.get_course(course_id)
+
+            if course is None:
+                raise ValueError(
+                    f"Course {course_id} does not exist in catalog."
+                )
+
+            available_credits += course.credits
+
+        if self.min_credits > available_credits:
+            raise ValueError(
+                f"Requirement {self.requirement_id} requires "
+                f"{self.min_credits} credits, but only "
+                f"{available_credits} credits are available."
+            )
 

@@ -354,3 +354,86 @@ def test_all_requirements_satisfied(
         requirement.is_satisfied(student, requirement_catalog)
         for requirement in requirements
     )
+
+def test_validate_required_courses(
+    required_requirement, requirement_catalog
+):
+    """Verify validation of existing required courses."""
+    required_requirement.validate(requirement_catalog)
+
+
+def test_validate_missing_required_course(requirement_catalog):
+    """Verify rejection of missing required courses."""
+    requirement = RequiredCourseRequirement(
+        "REQ-001",
+        "Test Requirement",
+        {"MCS-101", "MCS-999"}
+    )
+
+    with pytest.raises(ValueError, match="MCS-999"):
+        requirement.validate(requirement_catalog)
+
+def test_validate_elective_courses(
+    elective_requirement, requirement_catalog
+):
+    """Verify validation of existing elective courses."""
+    elective_requirement.validate(requirement_catalog)
+
+
+def test_validate_missing_elective_course(requirement_catalog):
+    """Verify rejection of missing eligible electives."""
+    requirement = ElectiveRequirement(
+        "REQ-001",
+        "Test Requirement",
+        {"MCS-101", "MCS-999"},
+        1
+    )
+
+    with pytest.raises(ValueError, match="MCS-999"):
+        requirement.validate(requirement_catalog)
+
+def test_validate_credit_requirement(
+    credit_requirement, requirement_catalog
+):
+    """Verify validation of a feasible credit requirement."""
+    credit_requirement.validate(requirement_catalog)
+
+
+def test_validate_missing_credit_course(requirement_catalog):
+    """Verify rejection of missing eligible credit courses."""
+    requirement = CreditRequirement(
+        "REQ-001",
+        "Test Requirement",
+        {"MCS-101", "MCS-999"},
+        4.0
+    )
+
+    with pytest.raises(ValueError, match="MCS-999"):
+        requirement.validate(requirement_catalog)
+
+
+def test_validate_impossible_credit_requirement(
+    requirement_catalog
+):
+    """Verify rejection of an impossible credit requirement."""
+    requirement = CreditRequirement(
+        "REQ-001",
+        "Test Requirement",
+        {"MCS-101", "MCS-102"},
+        12.0
+    )
+
+    with pytest.raises(ValueError, match="only"):
+        requirement.validate(requirement_catalog)
+
+
+def test_validate_exact_available_credits(requirement_catalog):
+    """Verify acceptance of the maximum available credits."""
+    requirement = CreditRequirement(
+        "REQ-001",
+        "Test Requirement",
+        {"MCS-101", "MCS-102"},
+        8.0
+    )
+
+    requirement.validate(requirement_catalog)
