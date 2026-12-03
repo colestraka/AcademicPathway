@@ -20,6 +20,8 @@ from models.degree_program import DegreeProgram, ProgramType
 
 from models.semester_plan import SemesterPlan
 
+from models.academic_plan import AcademicPlan
+
 @pytest.fixture
 def cs1():
     """Create a sample course with no prerequisites."""
@@ -178,3 +180,56 @@ def populated_semester(empty_semester, cs1, discrete_math):
     empty_semester.add_course(discrete_math)
 
     return empty_semester
+
+@pytest.fixture
+def empty_academic_plan():
+    """Provide an empty academic plan for testing."""
+    return AcademicPlan(
+        plan_id="PLAN-001",
+        student_id="S001"
+    )
+
+
+@pytest.fixture
+def fall_2027(cs1, discrete_math):
+    """Provide a Fall 2027 semester with introductory courses."""
+    semester = SemesterPlan(2027, "Fall", 0.0, 16.0)
+    semester.add_course(cs1)
+    semester.add_course(discrete_math)
+
+    return semester
+
+
+@pytest.fixture
+def spring_2028(cs2):
+    """Provide a Spring 2028 semester with Computer Science II."""
+    semester = SemesterPlan(2028, "Spring", 0.0, 16.0)
+    semester.add_course(cs2)
+
+    return semester
+
+
+@pytest.fixture
+def fall_2028(cs3):
+    """Provide a Fall 2028 semester with Algorithms."""
+    semester = SemesterPlan(2028, "Fall", 0.0, 16.0)
+    semester.add_course(cs3)
+
+    return semester
+
+
+@pytest.fixture
+def populated_academic_plan(
+    empty_academic_plan,
+    fall_2027,
+    spring_2028,
+    fall_2028
+):
+    """Provide an academic plan with three semesters."""
+
+    # Insert semesters out of order to test chronological sorting.
+    empty_academic_plan.add_semester(fall_2028)
+    empty_academic_plan.add_semester(fall_2027)
+    empty_academic_plan.add_semester(spring_2028)
+
+    return empty_academic_plan

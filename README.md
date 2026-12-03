@@ -48,7 +48,7 @@ Currently in development.
 
 ### Automated Testing
 
-The project currently contains 239 passing unit tests.
+The project currently contains 303 passing unit tests.
 
 | Component | Tests |
 |-----------|------:|
@@ -59,7 +59,8 @@ The project currently contains 239 passing unit tests.
 | DegreeRequirement | 46 |
 | DegreeProgram | 39 |
 | SemesterPlan | 59 |
-| **Total** | **239** |
+| AcademicPlan | 64 |
+| **Total** | **303** |
 
 ### Completed
 - Initial project setup and GitHub integration
@@ -138,6 +139,19 @@ The project currently contains 239 passing unit tests.
 - Supports intermediate schedules for future backtracking algorithms.
 - Separates course eligibility checks from schedule modification.
 - Includes comprehensive input validation and error handling.
+
+### Academic Planning
+
+- Supports multi-semester academic plans.
+- Uses composite dictionary keys for efficient semester retrieval.
+- Implements custom chronological sorting.
+- Supports semester addition, removal, and retrieval.
+- Dynamically calculates total planned credits.
+- Retrieves unique scheduled course identifiers.
+- Locates courses across multiple semesters.
+- Determines which courses are scheduled before a specified semester.
+- Supports multiple alternative plans for individual students.
+- Includes comprehensive unit testing and input validation.
 
 ### Up Next
 - Course catalog management
