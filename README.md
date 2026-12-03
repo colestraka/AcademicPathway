@@ -47,15 +47,17 @@ readability, maintainability, correctness, and scalability.
 Currently in development.
 
 ### Automated Testing
-- 95 passing unit tests using pytest.
+- 133 passing unit tests using pytest.
 - 6 Course model tests.
 - 18 CourseCatalog tests.
 - 30 PrerequisiteGraph tests.
 - 41 Student model tests.
+- 38 DegreeRequirement tests.
 - Reusable pytest fixtures.
 - Parameterized testing.
 - Edge case, exception, and regression testing.
 - Cross-model integration testing.
+- Inheritance and polymorphism testing.
 
 ### Completed
 - Initial project setup and GitHub integration
@@ -98,6 +100,16 @@ Currently in development.
 - Major, minor, and completed course management.
 - Completed credit calculation through CourseCatalog integration.
 - Efficient completed course membership checks.
+
+### Degree Requirements
+- Abstract base class defining a shared requirement interface.
+- Inheritance and polymorphic requirement evaluation.
+- Required course requirements using set subsets.
+- Elective requirements using set intersection.
+- Credit requirements using CourseCatalog integration.
+- Constructor validation and defensive copying.
+- Abstract method enforcement.
+- Extensible architecture following the Open-Closed Principle.
 
 ### Up Next
 - Course catalog management

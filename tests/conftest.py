@@ -9,6 +9,13 @@ import pytest
 from models.course import Course
 from models.student import Student
 
+from models.degree_requirement import (
+    RequiredCourseRequirement,
+    ElectiveRequirement,
+    CreditRequirement
+)
+from models.course_catalog import CourseCatalog
+
 @pytest.fixture
 def cs1():
     """Create a sample course with no prerequisites."""
@@ -77,3 +84,48 @@ def student_data():
 def student(student_data):
     """Provide a valid Student object for testing."""
     return Student(**student_data)
+
+
+@pytest.fixture
+def requirement_catalog(cs1, cs2, cs3, discrete_math):
+    """Provide a course catalog for degree requirement testing."""
+    catalog = CourseCatalog()
+
+    for course in [cs1, cs2, cs3, discrete_math]:
+        catalog.add_course(course)
+
+    return catalog
+
+
+@pytest.fixture
+def required_requirement():
+    """Provide a required course requirement for testing."""
+    return RequiredCourseRequirement(
+        requirement_id="CS-CORE",
+        name="Computer Science Core",
+        required_courses={"MCS-101", "MCS-102", "MCS-201"}
+    )
+
+
+@pytest.fixture
+def elective_requirement():
+    """Provide an elective requirement for testing."""
+    return ElectiveRequirement(
+        requirement_id="CS-ELECTIVES",
+        name="Computer Science Electives",
+        eligible_courses={"MCS-102", "MCS-201", "MCS-301"},
+        min_courses=2
+    )
+
+
+@pytest.fixture
+def credit_requirement():
+    """Provide a credit requirement for testing."""
+    return CreditRequirement(
+        requirement_id="CS-CREDITS",
+        name="Computer Science Credits",
+        eligible_courses={
+            "MCS-101", "MCS-102", "MCS-201", "MCS-301"
+        },
+        min_credits=8.0
+    )
