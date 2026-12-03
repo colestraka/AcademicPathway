@@ -48,10 +48,10 @@ Currently in development.
 
 ### Automated Testing
 
-The project currently contains 303 passing unit tests.
+The project currently contains 352 passing unit tests.
 
-| Component | Tests |
-|-----------|------:|
+| Component | Passing Tests |
+|-----------|--------------:|
 | Course | 6 |
 | CourseCatalog | 18 |
 | PrerequisiteGraph | 30 |
@@ -60,7 +60,9 @@ The project currently contains 303 passing unit tests.
 | DegreeProgram | 39 |
 | SemesterPlan | 59 |
 | AcademicPlan | 64 |
-| **Total** | **303** |
+| ValidationResult | 18 |
+| PlanValidator | 31 |
+| **Total** | **352** |
 
 ### Completed
 - Initial project setup and GitHub integration
@@ -180,10 +182,6 @@ Implementation concepts:
 - Structured validation reporting
 
 ### Up Next
-- Course catalog management
-- Course searching and filtering
-- Prerequisite dependency graphs
-- Academic plan validation
 - Multi-semester plan generation
 - Schedule optimization
 - SQLite database integration
