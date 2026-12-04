@@ -48,13 +48,13 @@ Currently in development.
 
 ### Automated Testing
 
-The project currently contains 352 passing unit tests.
+The project uses pytest for automated unit and integration testing.
 
 | Component | Passing Tests |
-|-----------|--------------:|
+|---|---:|
 | Course | 6 |
 | CourseCatalog | 18 |
-| PrerequisiteGraph | 30 |
+| PrerequisiteGraph | 48 |
 | Student | 41 |
 | DegreeRequirement | 46 |
 | DegreeProgram | 39 |
@@ -62,7 +62,9 @@ The project currently contains 352 passing unit tests.
 | AcademicPlan | 64 |
 | ValidationResult | 18 |
 | PlanValidator | 31 |
-| **Total** | **352** |
+| PlanGenerator | 192 |
+| PlanGenerationResult | 12 |
+| **Total** | **574** |
 
 ### Completed
 - Initial project setup and GitHub integration
@@ -180,6 +182,45 @@ Implementation concepts:
 - Shallow copying and state preservation
 - Polymorphic degree requirement evaluation
 - Structured validation reporting
+
+## Automatic Academic Plan Generation
+
+The planning engine automatically generates multi-semester
+academic plans based on student records, degree requirements,
+course prerequisites, semester availability, graduation
+deadlines, and credit constraints.
+
+The generation algorithm utilizes:
+
+- Directed prerequisite graphs
+- Depth-first search (DFS)
+- Memoization
+- Greedy course selection
+- Normalized requirement contribution scoring
+- Prerequisite chain analysis
+- Multi-criteria scheduling priorities
+- Deterministic sorting
+- Independent plan validation
+
+Generated plans include scheduled courses, semester credit
+totals, unscheduled courses, validation issues, and overall
+generation success.
+
+The current implementation establishes a greedy scheduling
+baseline. Future optimization will explore alternative
+schedules and improve solution quality.
+
+## Running the Application
+
+Run the academic planning demonstration:
+
+```bash
+python main.py
+```
+
+The demonstration uses a fictional course catalog, degree
+program, and student record to automatically generate and
+validate a multi-semester academic plan.
 
 ### Up Next
 - Multi-semester plan generation

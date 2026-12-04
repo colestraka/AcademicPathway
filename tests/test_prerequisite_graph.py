@@ -346,3 +346,239 @@ def test_topological_sort_preserves_graph(graph):
     assert graph.has_cycle() is False
 
     assert len(graph.topological_sort()) == 4
+
+def test_get_all_dependents_multiple_levels(graph):
+    """Verify that direct and indirect dependents are returned."""
+    assert graph.get_all_dependents("MCS-101") == {
+        "MCS-102",
+        "MCS-301"
+    }
+
+
+def test_get_all_dependents_single_level(graph):
+    """Verify that direct dependents are returned."""
+    assert graph.get_all_dependents("MCS-201") == {
+        "MCS-301"
+    }
+
+
+def test_get_all_dependents_no_dependents(graph):
+    """Verify that a course without dependents returns an empty set."""
+    assert graph.get_all_dependents("MCS-301") == set()
+
+
+def test_get_all_dependents_unknown_course(graph):
+    """Verify that an unknown course raises a ValueError."""
+    with pytest.raises(ValueError):
+        graph.get_all_dependents("INVALID")
+
+
+def test_get_all_dependents_excludes_starting_course(graph):
+    """Verify that the starting course is not returned."""
+    dependents = graph.get_all_dependents("MCS-101")
+
+    assert "MCS-101" not in dependents
+
+
+def test_get_all_dependents_independent_results(graph):
+    """Verify that modifying a result does not affect the graph."""
+    dependents = graph.get_all_dependents("MCS-101")
+    dependents.clear()
+
+    assert graph.get_all_dependents("MCS-101") == {
+        "MCS-102",
+        "MCS-301"
+    }
+
+def test_longest_dependent_path_multiple_edges(
+    requirement_catalog
+):
+    """Verify the longest path through multiple dependencies."""
+    graph = PrerequisiteGraph(requirement_catalog)
+
+    length = graph.get_longest_dependent_path(
+        "MCS-101",
+        {"MCS-102", "MCS-201", "MCS-301"}
+    )
+
+    assert length == 2
+
+def test_longest_dependent_path_single_edge(
+    requirement_catalog
+):
+    """Verify the longest path through one dependency."""
+    graph = PrerequisiteGraph(requirement_catalog)
+
+    length = graph.get_longest_dependent_path(
+        "MCS-102",
+        {"MCS-301"}
+    )
+
+    assert length == 1
+
+def test_longest_dependent_path_no_dependents(
+    requirement_catalog
+):
+    """Verify that a terminal course has a path length of zero."""
+    graph = PrerequisiteGraph(requirement_catalog)
+
+    length = graph.get_longest_dependent_path(
+        "MCS-301",
+        {"MCS-101", "MCS-102", "MCS-201"}
+    )
+
+    assert length == 0
+
+def test_longest_dependent_path_restricted_courses(
+    requirement_catalog
+):
+    """Verify that traversal excludes nonremaining courses."""
+    graph = PrerequisiteGraph(requirement_catalog)
+
+    length = graph.get_longest_dependent_path(
+        "MCS-101",
+        {"MCS-102"}
+    )
+
+    assert length == 1
+
+def test_longest_dependent_path_missing_intermediate(
+    requirement_catalog
+):
+    """Verify that traversal cannot cross excluded courses."""
+    graph = PrerequisiteGraph(requirement_catalog)
+
+    length = graph.get_longest_dependent_path(
+        "MCS-101",
+        {"MCS-301"}
+    )
+
+    assert length == 0
+
+def test_longest_dependent_path_empty_remaining(
+    requirement_catalog
+):
+    """Verify that an empty remaining set produces zero."""
+    graph = PrerequisiteGraph(requirement_catalog)
+
+    length = graph.get_longest_dependent_path(
+        "MCS-101",
+        set()
+    )
+
+    assert length == 0
+
+def test_longest_dependent_path_unknown_course(
+    requirement_catalog
+):
+    """Verify that unknown starting courses are rejected."""
+    graph = PrerequisiteGraph(requirement_catalog)
+
+    with pytest.raises(ValueError):
+        graph.get_longest_dependent_path(
+            "UNKNOWN-COURSE",
+            {"MCS-101"}
+        )
+
+def test_longest_dependent_path_preserves_inputs(
+    requirement_catalog
+):
+    """Verify that traversal does not modify remaining courses."""
+    graph = PrerequisiteGraph(requirement_catalog)
+
+    remaining_courses = {
+        "MCS-102", "MCS-201", "MCS-301"
+    }
+
+    original_courses = remaining_courses.copy()
+
+    graph.get_longest_dependent_path(
+        "MCS-101",
+        remaining_courses
+    )
+
+    assert remaining_courses == original_courses
+
+def test_longest_dependent_path_diamond_graph():
+    """Verify longest path calculation with shared dependencies."""
+    catalog = CourseCatalog()
+
+    courses = [
+        Course("A", "Course A", 4.0, [], [], ["Fall"]),
+        Course("B", "Course B", 4.0, ["A"], [], ["Fall"]),
+        Course("C", "Course C", 4.0, ["A"], [], ["Fall"]),
+        Course("D", "Course D", 4.0, ["B", "C"], [], ["Fall"])
+    ]
+
+    for course in courses:
+        catalog.add_course(course)
+
+    graph = PrerequisiteGraph(catalog)
+
+    assert graph.get_longest_dependent_path(
+        "A",
+        {"B", "C", "D"}
+    ) == 2
+
+def test_longest_dependent_path_unequal_branches():
+    """Verify that the longest branch is selected."""
+    catalog = CourseCatalog()
+
+    courses = [
+        Course("A", "Course A", 4.0, [], [], ["Fall"]),
+        Course("B", "Course B", 4.0, ["A"], [], ["Fall"]),
+        Course("C", "Course C", 4.0, ["A"], [], ["Fall"]),
+        Course("D", "Course D", 4.0, ["C"], [], ["Fall"]),
+        Course("E", "Course E", 4.0, ["D"], [], ["Fall"])
+    ]
+
+    for course in courses:
+        catalog.add_course(course)
+
+    graph = PrerequisiteGraph(catalog)
+
+    assert graph.get_longest_dependent_path(
+        "A",
+        {"B", "C", "D", "E"}
+    ) == 3
+
+def test_longest_dependent_path_cycle():
+    """Verify that cyclic dependencies raise an exception."""
+    catalog = CourseCatalog()
+
+    courses = [
+        Course("A", "Course A", 4.0, ["C"], [], ["Fall"]),
+        Course("B", "Course B", 4.0, ["A"], [], ["Fall"]),
+        Course("C", "Course C", 4.0, ["B"], [], ["Fall"])
+    ]
+
+    for course in courses:
+        catalog.add_course(course)
+
+    graph = PrerequisiteGraph(catalog)
+
+    with pytest.raises(ValueError, match="cycle"):
+        graph.get_longest_dependent_path(
+            "A",
+            {"A", "B", "C"}
+        )
+
+def test_longest_dependent_path_independent_calls(
+    requirement_catalog
+):
+    """Verify that cached results do not persist between calls."""
+    graph = PrerequisiteGraph(requirement_catalog)
+
+    first_length = graph.get_longest_dependent_path(
+        "MCS-101",
+        {"MCS-102", "MCS-301"}
+    )
+
+    second_length = graph.get_longest_dependent_path(
+        "MCS-101",
+        {"MCS-102"}
+    )
+
+    assert first_length == 2
+    assert second_length == 1
+

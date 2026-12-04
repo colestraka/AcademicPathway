@@ -30,6 +30,8 @@ from models.validation_result import (
     ValidationResult
 )
 
+from algorithms.plan_generator import PlanGenerator
+
 @pytest.fixture
 def cs1():
     """Create a sample course with no prerequisites."""
@@ -295,3 +297,32 @@ def planning_student(student_data):
     """Provide a student who has not completed any courses."""
     student_data["completed_courses"] = set()
     return Student(**student_data)
+
+@pytest.fixture
+def generator(requirement_catalog):
+    """Provide a plan generator using the test course catalog."""
+    return PlanGenerator(requirement_catalog)
+
+@pytest.fixture
+def full_cs_program():
+    """Create a degree program requiring all four catalog courses."""
+    program = DegreeProgram(
+        program_id="FULL-CS",
+        name="Computer Science",
+        program_type=ProgramType.MAJOR
+    )
+
+    program.add_requirement(
+        RequiredCourseRequirement(
+            requirement_id="FULL-CS-CORE",
+            name="Computer Science Core",
+            required_courses={
+                "MCS-101",
+                "MCS-102",
+                "MCS-201",
+                "MCS-301"
+            }
+        )
+    )
+
+    return program

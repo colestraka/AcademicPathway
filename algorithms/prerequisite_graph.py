@@ -206,3 +206,105 @@ class PrerequisiteGraph:
             raise ValueError("Prerequisite graph contains a cycle.")
 
         return ordering
+
+    def get_all_dependents(self, course_id: str) -> set[str]:
+        """Retrieve all direct and indirect dependents of a course.
+
+        Args:
+            course_id: Unique identifier of the starting course.
+
+        Returns:
+            Set of course IDs that directly or indirectly
+            depend on the specified course.
+
+        Raises:
+            ValueError: If the course does not exist in the graph.
+        """
+        if course_id not in self._adjacency:
+            raise ValueError(
+                f"Course {course_id} does not exist in graph."
+            )
+
+        visited: set[str] = set()
+
+        def dfs(current_course: str) -> None:
+            """Recursively explore dependent courses."""
+            visited.add(current_course)
+
+            for dependent in self._adjacency[current_course]:
+                if dependent not in visited:
+                    dfs(dependent)
+
+        dfs(course_id)
+
+        visited.remove(course_id)
+
+        return visited
+
+    def get_longest_dependent_path(
+        self,
+        course_id: str,
+        remaining_courses: set[str]
+    ) -> int:
+        """Find the longest downstream prerequisite path.
+
+        Uses depth-first search with memoization to calculate
+        the longest path through remaining target courses.
+
+        Args:
+            course_id: ID of the starting course.
+            remaining_courses: IDs of courses that may appear
+                downstream in the path.
+
+        Returns:
+            Length of the longest downstream path, measured
+            in edges.
+
+        Raises:
+            ValueError: If the starting course does not exist
+                or a cycle is encountered during traversal.
+        """
+        if course_id not in self._adjacency:
+            raise ValueError(
+                f"Course {course_id} does not exist in graph."
+            )
+
+        memo: dict[str, int] = {}
+        visiting: set[str] = set()
+
+        def dfs(current_course: str) -> int:
+            """Calculate and cache the longest downstream path."""
+            if current_course in memo:
+                return memo[current_course]
+
+            if current_course in visiting:
+                raise ValueError(
+                    "Prerequisite graph contains a cycle."
+                )
+
+            visiting.add(current_course)
+
+            longest_path = 0
+
+            # Restrict traversal to remaining target courses.
+            dependents = (
+                self._adjacency[current_course]
+                & remaining_courses
+            )
+
+            for dependent in dependents:
+                path_length = 1 + dfs(dependent)
+
+                longest_path = max(
+                    longest_path,
+                    path_length
+                )
+
+            visiting.remove(current_course)
+
+            # Cache the result to avoid repeated calculations.
+            memo[current_course] = longest_path
+
+            return longest_path
+
+        return dfs(course_id)
