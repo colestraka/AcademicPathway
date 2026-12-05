@@ -50,7 +50,7 @@ Currently in development.
 
 The project uses pytest for automated unit and integration testing.
 
-| Component | Passing Tests |
+| Component | Tests |
 |---|---:|
 | Course | 6 |
 | CourseCatalog | 18 |
@@ -64,7 +64,13 @@ The project uses pytest for automated unit and integration testing.
 | PlanValidator | 31 |
 | PlanGenerator | 192 |
 | PlanGenerationResult | 12 |
-| **Total** | **574** |
+| OptimizationPreferences | 99 |
+| PlanScore | 146 |
+| PlanScorer | 229 |
+| SearchState | 101 |
+| PlanOptimizer | 373 |
+| OptimizationResult | 26 |
+| **Total** | **1,548** |
 
 ### Completed
 - Initial project setup and GitHub integration
@@ -209,6 +215,67 @@ generation success.
 The current implementation establishes a greedy scheduling
 baseline. Future optimization will explore alternative
 schedules and improve solution quality.
+
+## Academic Plan Optimization
+
+The Academic Pathway Optimizer supports two approaches
+to academic planning:
+
+- Greedy academic plan generation
+- Recursive backtracking optimization
+
+The greedy algorithm prioritizes computational efficiency
+and quickly generates academic plans using prerequisite
+relationships, course availability, and degree requirements.
+
+The optimization algorithm explores alternative academic
+pathways to identify the best-scoring valid plan according
+to configurable student preferences.
+
+### Optimization Features
+
+- Recursive backtracking
+- Immutable search states
+- Configurable objective weights
+- Normalized multi-objective scoring
+- Deterministic tie-breaking
+- Semester combination generation
+- Credit constraint enforcement
+- Prerequisite enforcement
+- Multiple degree program support
+- Configurable search limits
+- Search completion and optimality reporting
+- Search performance statistics
+
+### Optimization Objectives
+
+Academic plans are evaluated using six configurable
+objectives:
+
+1. Early graduation
+2. Balanced semester workloads
+3. Minimization of additional courses
+4. Minimization of additional credits
+5. Reduced heavy semester workloads
+6. Alignment with desired graduation dates
+
+Each objective produces a normalized penalty between
+0 and 1. A weighted average determines the overall
+optimization score, with lower scores representing
+more desirable academic plans.
+
+### Search Limitations
+
+The current optimizer uses recursive backtracking
+to explore feasible semester combinations.
+
+Optimality is guaranteed within the defined search
+space when the search completes successfully.
+
+Large course catalogs may require significant
+computational resources. Additional constraint pruning,
+memoization, and branch-and-bound techniques are planned
+to improve search efficiency.
 
 ## Running the Application
 

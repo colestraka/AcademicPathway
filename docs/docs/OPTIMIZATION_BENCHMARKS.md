@@ -1,0 +1,67 @@
+# Academic Plan Optimization Benchmarks
+
+## Baseline 1 — Exhaustive Recursive Backtracking
+
+### Configuration
+
+- Catalog size: 9 courses
+- Previously completed courses: 1
+- Planning start: Spring 2027
+- Graduation deadline: Spring 2029
+- Available semesters: 5
+- Minimum semester credits: 4
+- Maximum semester credits: 16
+- Maximum search states: 100,000
+- Optimization preferences: Default
+- Advanced search pruning: Not implemented
+- Search-state memoization: Not implemented
+- Branch-and-bound: Not implemented
+
+### Algorithm Comparison
+
+| Metric | Greedy | Recursive Optimizer |
+|---|---:|---:|
+| Valid plan | Yes | Yes |
+| Semesters | 3 | 4 |
+| Courses | 7 | 7 |
+| Planned credits | 28 | 28 |
+| Maximum semester credits | 12 | 8 |
+| Weighted score | 0.606753 | 0.601104 |
+| Execution time (seconds) | 0.000388 | 0.023768 |
+
+### Search Statistics
+
+| Metric | Result |
+|---|---:|
+| States explored | 327 |
+| Valid plans found | 86 |
+| Search completed | Yes |
+| Optimal within defined search space | Yes |
+| Weighted score improvement | 0.93% |
+| Relative runtime | 61.32x |
+
+### Observations
+
+The recursive optimizer discovered a lower-scoring academic plan by distributing coursework across an additional semester and selecting an alternative elective.
+
+The optimized plan reduced the maximum semester workload from 12 credits to 8 credits while preserving the total number of courses and credits.
+
+Although exhaustive recursive search produced a better solution, it required substantially more computation than the greedy algorithm.
+
+### Benchmark Limitations
+
+- Results represent a single execution.
+- The demonstration catalog is small and fictional.
+- Algorithm construction time is excluded.
+- Runtime may vary across executions and hardware.
+- Optimality is limited to the defined search space and scoring function.
+- The search state limit does not bound all computational work.
+
+### Future Improvements
+
+- Constraint-based pruning
+- Search-state memoization
+- Branch-and-bound optimization
+- Greedy incumbent initialization
+- Larger synthetic catalog benchmarks
+- Repeated execution measurements
