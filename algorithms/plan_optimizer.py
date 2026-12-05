@@ -418,6 +418,54 @@ class PlanOptimizer:
 
         initial_state = self._create_initial_state(student)
 
+        # Cache feasibility results for equivalent academic progress.
+        feasibility_cache: dict[
+            tuple[int, frozenset[str]], bool
+        ] = {}
+
+        cache_hits = 0
+        cache_misses = 0
+
+        def is_feasible(state: SearchState) -> bool:
+            """Determine feasibility using cached search results.
+
+            Args:
+                state: Current academic planning search state.
+
+            Returns:
+                True if the state passes all feasibility checks,
+                otherwise False.
+            """
+            nonlocal cache_hits, cache_misses
+
+            cache_key = (
+                state.semester_index,
+                state.completed_courses
+            )
+
+            if cache_key in feasibility_cache:
+                cache_hits += 1
+                return feasibility_cache[cache_key]
+
+            cache_misses += 1
+
+            feasibility_cache[cache_key] = (
+                    self._has_sufficient_credit_capacity(
+                        state,
+                        student,
+                        programs,
+                        semester_dates
+                    )
+                    and self._can_satisfy_remaining_requirements(
+                state,
+                student,
+                programs,
+                semester_dates
+            )
+            )
+
+            return feasibility_cache[cache_key]
+
         def backtrack(state: SearchState) -> None:
             """Recursively explore alternative academic pathways."""
             nonlocal best_plan
@@ -486,24 +534,8 @@ class PlanOptimizer:
             if state.semester_index >= len(semester_dates):
                 return
 
-            # Prune branches that cannot fit mandatory coursework
-            # within the remaining semester credit capacity.
-            if not self._has_sufficient_credit_capacity(
-                    state,
-                    student,
-                    programs,
-                    semester_dates
-            ):
-                return
-
-            # Prune branches whose degree requirements cannot be
-            # satisfied before the graduation deadline.
-            if not self._can_satisfy_remaining_requirements(
-                    state,
-                    student,
-                    programs,
-                    semester_dates
-            ):
+            # Reuse feasibility results for equivalent academic progress.
+            if not is_feasible(state):
                 return
 
             _, semester = semester_dates[state.semester_index]
@@ -537,7 +569,9 @@ class PlanOptimizer:
             validation_result=best_validation,
             states_explored=states_explored,
             valid_plans_found=valid_plans_found,
-            search_completed=search_completed
+            search_completed=search_completed,
+            cache_hits=cache_hits,
+            cache_misses=cache_misses
         )
 
     def _validate_optimization_inputs(

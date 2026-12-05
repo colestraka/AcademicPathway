@@ -240,6 +240,10 @@ def display_optimization_result(
     print(f"States explored: {result.states_explored:,}")
     print(f"Valid plans found: {result.valid_plans_found:,}")
 
+    print(f"Cache hits: {result.cache_hits}")
+    print(f"Cache misses: {result.cache_misses}")
+    print(f"Cache hit rate: {result.cache_hit_rate:.2f}%")
+
     if not result.is_successful:
         print("\nNo valid academic plan was discovered.")
         return

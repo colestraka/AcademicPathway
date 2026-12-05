@@ -4157,3 +4157,35 @@ def test_remaining_requirement_feasibility(
 
     assert result is expected
     assert pruning_student.completed_courses == set()
+
+def test_feasibility_cache_is_independent(
+    search_optimizer,
+    search_student,
+    search_program,
+    search_dates,
+    search_preferences
+):
+    """Verify cache statistics reset between optimization runs."""
+    first_result = run_test_search(
+        search_optimizer,
+        search_student,
+        search_program,
+        search_dates,
+        search_preferences
+    )
+
+    second_result = run_test_search(
+        search_optimizer,
+        search_student,
+        search_program,
+        search_dates,
+        search_preferences
+    )
+
+    assert first_result.cache_misses > 0
+
+    assert first_result.cache_hits == second_result.cache_hits
+    assert first_result.cache_misses == second_result.cache_misses
+
+    assert first_result.score == second_result.score
+    assert first_result.states_explored == second_result.states_explored

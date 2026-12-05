@@ -282,3 +282,24 @@ def test_different_optimization_results(
     )
 
     assert successful_result != modified_result
+
+@pytest.mark.parametrize(
+    "hits,misses,expected",
+    [
+        (0, 0, 0.0),
+        (0, 10, 0.0),
+        (10, 0, 100.0),
+        (5, 5, 50.0)
+    ]
+)
+def test_cache_hit_rate(hits, misses, expected):
+    """Verify cache hit rate calculations."""
+    result = OptimizationResult(
+        plan=None,
+        score=None,
+        validation_result=None,
+        cache_hits=hits,
+        cache_misses=misses
+    )
+
+    assert result.cache_hit_rate == pytest.approx(expected)

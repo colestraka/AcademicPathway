@@ -105,3 +105,38 @@ the number of explored search states.
 Execution times represent individual benchmark runs and
 may vary between executions. Larger catalogs and repeated
 benchmarks are needed to evaluate scalability.
+
+## Benchmark 3: Feasibility Memoization
+
+### Implemented Improvements
+
+- Dictionary-based feasibility caching
+- Immutable cache keys
+- Independent caches for each optimization run
+- Cache hit and miss tracking
+- Cache hit rate reporting
+
+### Results
+
+| Metric | Constraint Pruning | Memoization |
+|---|---:|---:|
+| States Explored | 295 | 295 |
+| Valid Plans Found | 86 | 86 |
+| Execution Time | 0.018610 s | 0.023396 s |
+| Weighted Score | 0.601104 | 0.601104 |
+| Cache Hits | N/A | 84 |
+| Cache Misses | N/A | 54 |
+| Cache Hit Rate | N/A | 60.87% |
+| Optimal | True | True |
+
+### Analysis
+
+Memoization avoided 84 repeated feasibility evaluations
+while preserving the search space and optimal solution.
+
+Although execution time increased in this individual
+benchmark, the cache successfully reduced redundant
+computations.
+
+Repeated benchmarks with larger catalogs are necessary
+to determine the overall runtime benefit.

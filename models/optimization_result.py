@@ -30,6 +30,9 @@ class OptimizationResult:
     valid_plans_found: int = 0
     search_completed: bool = False
 
+    cache_hits: int = 0
+    cache_misses: int = 0
+
     @property
     def is_successful(self) -> bool:
         """Determine whether a valid academic plan was found.
@@ -53,3 +56,17 @@ class OptimizationResult:
             completed.
         """
         return self.is_successful and self.search_completed
+
+    @property
+    def cache_hit_rate(self) -> float:
+        """Calculate the percentage of successful cache lookups.
+
+        Returns:
+            Cache hit rate as a percentage between 0 and 100.
+        """
+        total_lookups = self.cache_hits + self.cache_misses
+
+        if total_lookups == 0:
+            return 0.0
+
+        return self.cache_hits / total_lookups * 100
