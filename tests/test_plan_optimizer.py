@@ -16,7 +16,11 @@ from models.search_state import SearchState
 from models.student import Student
 from models.plan_score import PlanScore
 from models.degree_program import DegreeProgram, ProgramType
-from models.degree_requirement import RequiredCourseRequirement
+from models.degree_requirement import (
+    RequiredCourseRequirement,
+    ElectiveRequirement,
+    CreditRequirement
+)
 from models.optimization_preferences import OptimizationPreferences
 from models.optimization_result import OptimizationResult
 
@@ -1769,7 +1773,7 @@ def test_search_explores_expected_states(
         search_preferences
     )
 
-    assert result.states_explored == 9
+    assert result.states_explored == 8
     assert result.valid_plans_found == 2
     assert result.search_completed
 
@@ -1869,7 +1873,7 @@ def test_search_handles_impossible_deadline(
     assert result.validation_result is None
 
     assert result.valid_plans_found == 0
-    assert result.states_explored == 4
+    assert result.states_explored == 1
 
 def test_search_handles_insufficient_credit_capacity(
     search_optimizer,
@@ -1928,20 +1932,20 @@ def test_search_handles_completed_degree(
 @pytest.mark.parametrize(
     "max_states,expected_states,expected_valid_plans,"
     "expected_success,expected_completion",
-    [
-        (1, 1, 0, False, False),
-        (2, 2, 0, False, False),
-        (3, 3, 1, True, False),
-        (4, 4, 1, True, False),
-        (5, 5, 2, True, False),
-        (6, 6, 2, True, False),
-        (7, 7, 2, True, False),
-        (8, 8, 2, True, False),
-        (9, 9, 2, True, True),
-        (10, 9, 2, True, True),
-        (100, 9, 2, True, True),
-        (None, 9, 2, True, True)
-    ]
+[
+    (1, 1, 0, False, False),
+    (2, 2, 0, False, False),
+    (3, 3, 1, True, False),
+    (4, 4, 1, True, False),
+    (5, 5, 2, True, False),
+    (6, 6, 2, True, False),
+    (7, 7, 2, True, False),
+    (8, 8, 2, True, True),
+    (9, 8, 2, True, True),
+    (10, 8, 2, True, True),
+    (100, 8, 2, True, True),
+    (None, 8, 2, True, True)
+]
 )
 def test_search_state_limits(
     max_states,
@@ -2183,7 +2187,7 @@ def test_interrupted_search_does_not_affect_next_search(
     assert completed.is_successful
     assert completed.is_optimal
 
-    assert completed.states_explored == 9
+    assert completed.states_explored == 8
     assert completed.valid_plans_found == 2
 
 def test_search_respects_prerequisite_order(
@@ -3351,3 +3355,805 @@ def test_optimize_plan_propagates_validation_errors(
             search_program,
             **overrides
         )
+
+@pytest.fixture
+def pruning_catalog() -> CourseCatalog:
+    """Create a catalog with branching prerequisite relationships."""
+    catalog = CourseCatalog()
+
+    catalog.add_course(create_test_course("A", 4))
+    catalog.add_course(create_test_course("B", 4, ["A"]))
+    catalog.add_course(create_test_course("C", 4, ["B", "E"]))
+    catalog.add_course(create_test_course("D", 4))
+    catalog.add_course(create_test_course("E", 4, ["D"]))
+    catalog.add_course(create_test_course("F", 4, ["B", "E"]))
+
+    return catalog
+
+@pytest.mark.parametrize(
+    "mandatory_courses,expected_courses",
+    [
+        (set(), set()),
+        ({"A"}, {"A"}),
+        ({"D"}, {"D"}),
+        ({"B"}, {"A", "B"}),
+        ({"E"}, {"D", "E"}),
+        ({"C"}, {"A", "B", "C", "D", "E"}),
+        ({"F"}, {"A", "B", "D", "E", "F"}),
+        (
+            {"C", "F"},
+            {"A", "B", "C", "D", "E", "F"}
+        ),
+        ({"A", "B"}, {"A", "B"}),
+        ({"B", "E"}, {"A", "B", "D", "E"})
+    ]
+)
+def test_outstanding_required_courses_basic(
+    mandatory_courses,
+    expected_courses,
+    pruning_optimizer
+):
+    """Verify traversal of mandatory courses and prerequisites."""
+    result = pruning_optimizer._get_outstanding_required_courses(
+        mandatory_courses,
+        frozenset()
+    )
+
+    assert result == expected_courses
+
+@pytest.mark.parametrize(
+    "mandatory_courses,expected_courses",
+    [
+        (set(), set()),
+        ({"A"}, {"A"}),
+        ({"D"}, {"D"}),
+        ({"B"}, {"A", "B"}),
+        ({"E"}, {"D", "E"}),
+        ({"C"}, {"A", "B", "C", "D", "E"}),
+        ({"F"}, {"A", "B", "D", "E", "F"}),
+        (
+            {"C", "F"},
+            {"A", "B", "C", "D", "E", "F"}
+        ),
+        ({"A", "B"}, {"A", "B"}),
+        ({"B", "E"}, {"A", "B", "D", "E"})
+    ]
+)
+def test_outstanding_required_courses_basic(
+    mandatory_courses,
+    expected_courses,
+    pruning_optimizer
+):
+    """Verify traversal of mandatory courses and prerequisites."""
+    result = pruning_optimizer._get_outstanding_required_courses(
+        mandatory_courses,
+        frozenset()
+    )
+
+    assert result == expected_courses
+
+
+@pytest.fixture
+def pruning_optimizer(pruning_catalog) -> PlanOptimizer:
+    """Create an optimizer for constraint pruning tests."""
+    return PlanOptimizer(pruning_catalog)
+
+def test_outstanding_required_courses_shared_prerequisites(
+    pruning_optimizer
+):
+    """Verify that shared prerequisites are counted only once."""
+    result = pruning_optimizer._get_outstanding_required_courses(
+        {"C", "F"},
+        frozenset()
+    )
+
+    assert result == {"A", "B", "C", "D", "E", "F"}
+    assert len(result) == 6
+
+    total_credits = (
+        pruning_optimizer.generator._calculate_total_credits(
+            result
+        )
+    )
+
+    assert total_credits == 24
+
+def test_outstanding_required_courses_preserves_inputs(
+    pruning_optimizer
+):
+    """Verify that prerequisite traversal preserves its inputs."""
+    mandatory_courses = {"C", "F"}
+    completed_courses = frozenset({"B"})
+
+    original_mandatory = mandatory_courses.copy()
+    original_completed = completed_courses
+
+    pruning_optimizer._get_outstanding_required_courses(
+        mandatory_courses,
+        completed_courses
+    )
+
+    assert mandatory_courses == original_mandatory
+    assert completed_courses == original_completed
+
+
+def test_outstanding_required_courses_independent_results(
+    pruning_optimizer
+):
+    """Verify that separate traversals return independent sets."""
+    first_result = (
+        pruning_optimizer._get_outstanding_required_courses(
+            {"C"},
+            frozenset()
+        )
+    )
+
+    first_result.clear()
+
+    second_result = (
+        pruning_optimizer._get_outstanding_required_courses(
+            {"C"},
+            frozenset()
+        )
+    )
+
+    assert second_result == {"A", "B", "C", "D", "E"}
+
+def test_outstanding_required_courses_different_states(
+    pruning_optimizer
+):
+    """Verify that traversal adapts to different search states."""
+    initial_result = (
+        pruning_optimizer._get_outstanding_required_courses(
+            {"C"},
+            frozenset()
+        )
+    )
+
+    intermediate_result = (
+        pruning_optimizer._get_outstanding_required_courses(
+            {"C"},
+            frozenset({"B"})
+        )
+    )
+
+    final_result = (
+        pruning_optimizer._get_outstanding_required_courses(
+            {"C"},
+            frozenset({"B", "E"})
+        )
+    )
+
+    assert initial_result == {"A", "B", "C", "D", "E"}
+    assert intermediate_result == {"C", "D", "E"}
+    assert final_result == {"C"}
+
+@pytest.mark.parametrize(
+    "mandatory_courses,completed_courses,expected_courses",
+    [
+        ({"A"}, {"A"}, set()),
+        ({"B"}, {"A"}, {"B"}),
+        ({"B"}, {"B"}, set()),
+        ({"C"}, {"A"}, {"B", "C", "D", "E"}),
+        ({"C"}, {"B"}, {"C", "D", "E"}),
+        ({"C"}, {"E"}, {"A", "B", "C"}),
+        ({"C"}, {"B", "E"}, {"C"}),
+        ({"C"}, {"C"}, set()),
+        ({"C", "F"}, {"B", "E"}, {"C", "F"}),
+        ({"C", "F"}, {"C"}, {"A", "B", "D", "E", "F"}),
+        ({"C", "F"}, {"C", "F"}, set()),
+        ({"C"}, {"A", "B", "D", "E"}, {"C"}),
+        (
+            {"C", "F"},
+            {"A", "B", "C", "D", "E", "F"},
+            set()
+        ),
+        ({"A", "C"}, {"B", "E"}, {"A", "C"})
+    ]
+)
+def test_outstanding_required_courses_completed(
+    mandatory_courses,
+    completed_courses,
+    expected_courses,
+    pruning_optimizer
+):
+    """Verify that traversal stops at completed courses."""
+    result = pruning_optimizer._get_outstanding_required_courses(
+        mandatory_courses,
+        frozenset(completed_courses)
+    )
+
+    assert result == expected_courses
+
+def create_pruning_program(
+    required_courses: set[str],
+    program_id: str = "PRUNING-PROGRAM"
+) -> DegreeProgram:
+    """Create a degree program for constraint pruning tests.
+
+    Args:
+        required_courses: Mandatory course IDs.
+        program_id: Unique degree program identifier.
+
+    Returns:
+        Degree program containing a required course requirement.
+    """
+    program = DegreeProgram(
+        program_id=program_id,
+        name="Pruning Test Program",
+        program_type=ProgramType.MAJOR
+    )
+
+    program.add_requirement(
+        RequiredCourseRequirement(
+            requirement_id=f"{program_id}-CORE",
+            name="Required Courses",
+            required_courses=required_courses
+        )
+    )
+
+    return program
+
+
+@pytest.fixture
+def pruning_program() -> DegreeProgram:
+    """Create a program requiring courses C and F."""
+    return create_pruning_program({"C", "F"})
+
+
+@pytest.fixture
+def pruning_student(search_student) -> Student:
+    """Create a student for credit capacity testing."""
+    search_student.graduation_year = 2028
+    search_student.graduation_semester = "Fall"
+    search_student.min_credits_per_semester = 0
+    search_student.max_credits_per_semester = 8
+
+    return search_student
+
+
+@pytest.fixture
+def pruning_dates() -> list[tuple[int, str]]:
+    """Create a four-semester planning timeline."""
+    return [
+        (2027, "Spring"),
+        (2027, "Fall"),
+        (2028, "Spring"),
+        (2028, "Fall")
+    ]
+
+def run_credit_capacity_check(
+    optimizer: PlanOptimizer,
+    student: Student,
+    programs: list[DegreeProgram],
+    semester_dates: list[tuple[int, str]],
+    state: SearchState | None = None
+) -> bool:
+    """Execute credit capacity pruning for a search state.
+
+    Args:
+        optimizer: Optimizer performing the feasibility check.
+        student: Student being evaluated.
+        programs: Degree programs being pursued.
+        semester_dates: Complete planning timeline.
+        state: Optional existing search state.
+
+    Returns:
+        Whether sufficient credit capacity remains.
+    """
+    if state is None:
+        state = optimizer._create_initial_state(student)
+
+    return optimizer._has_sufficient_credit_capacity(
+        state,
+        student,
+        programs,
+        semester_dates
+    )
+
+@pytest.mark.parametrize(
+    "maximum_credits,expected",
+    [
+        (1, False),
+        (2, False),
+        (4, False),
+        (5, False),
+        (5.5, False),
+        (6, True),
+        (6.5, True),
+        (7, True),
+        (8, True),
+        (12, True),
+        (16, True),
+        (24, True)
+    ]
+)
+def test_credit_capacity_boundaries(
+    maximum_credits,
+    expected,
+    pruning_optimizer,
+    pruning_student,
+    pruning_program,
+    pruning_dates
+):
+    """Verify credit capacity decisions at different limits."""
+    pruning_student.max_credits_per_semester = maximum_credits
+
+    result = run_credit_capacity_check(
+        pruning_optimizer,
+        pruning_student,
+        [pruning_program],
+        pruning_dates
+    )
+
+    assert result is expected
+
+@pytest.mark.parametrize(
+    "semester_count,expected",
+    [
+        (0, False),
+        (1, False),
+        (2, False),
+        (3, True),
+        (4, True)
+    ]
+)
+def test_credit_capacity_remaining_semesters(
+    semester_count,
+    expected,
+    pruning_optimizer,
+    pruning_student,
+    pruning_program,
+    pruning_dates
+):
+    """Verify capacity based on the available semester count."""
+    dates = pruning_dates[:semester_count]
+
+    result = run_credit_capacity_check(
+        pruning_optimizer,
+        pruning_student,
+        [pruning_program],
+        dates
+    )
+
+    assert result is expected
+
+@pytest.mark.parametrize(
+    "completed_courses,expected",
+    [
+        (set(), False),
+        ({"A"}, False),
+        ({"D"}, False),
+        ({"A", "D"}, True),
+        ({"B"}, True),
+        ({"E"}, True),
+        ({"B", "E"}, True),
+        ({"C"}, False),
+        ({"F"}, False),
+        ({"C", "F"}, True),
+        ({"A", "B", "C", "D", "E", "F"}, True)
+    ]
+)
+def test_credit_capacity_completed_courses(
+    completed_courses,
+    expected,
+    pruning_optimizer,
+    pruning_student,
+    pruning_program,
+    pruning_dates
+):
+    """Verify that completed courses reduce necessary credits."""
+    pruning_student.completed_courses = completed_courses
+
+    result = run_credit_capacity_check(
+        pruning_optimizer,
+        pruning_student,
+        [pruning_program],
+        pruning_dates[:2]
+    )
+
+    assert result is expected
+
+def test_credit_capacity_uses_current_search_state(
+    pruning_optimizer,
+    pruning_student,
+    pruning_program,
+    pruning_dates
+):
+    """Verify that capacity reflects courses scheduled during search."""
+    initial_state = pruning_optimizer._create_initial_state(
+        pruning_student
+    )
+
+    next_state = initial_state.advance(
+        frozenset({"A", "D"})
+    )
+
+    result = run_credit_capacity_check(
+        pruning_optimizer,
+        pruning_student,
+        [pruning_program],
+        pruning_dates[:3],
+        state=next_state
+    )
+
+    assert result is True
+    assert pruning_student.completed_courses == set()
+
+def test_credit_capacity_prunes_unproductive_state(
+    pruning_optimizer,
+    pruning_student,
+    pruning_program,
+    pruning_dates
+):
+    """Verify pruning when elapsed semesters reduce capacity."""
+    initial_state = pruning_optimizer._create_initial_state(
+        pruning_student
+    )
+
+    next_state = initial_state.advance(frozenset())
+
+    result = run_credit_capacity_check(
+        pruning_optimizer,
+        pruning_student,
+        [pruning_program],
+        pruning_dates[:3],
+        state=next_state
+    )
+
+    assert result is False
+
+def test_credit_capacity_overlapping_programs(
+    pruning_optimizer,
+    pruning_student,
+    pruning_dates
+):
+    """Verify that overlapping program courses are counted once."""
+    first_program = create_pruning_program(
+        {"C"},
+        "PROGRAM-ONE"
+    )
+
+    second_program = create_pruning_program(
+        {"F"},
+        "PROGRAM-TWO"
+    )
+
+    result = run_credit_capacity_check(
+        pruning_optimizer,
+        pruning_student,
+        [first_program, second_program],
+        pruning_dates[:3]
+    )
+
+    assert result is True
+
+def test_credit_capacity_duplicate_requirements(
+    pruning_optimizer,
+    pruning_student,
+    pruning_dates
+):
+    """Verify that identical requirements do not duplicate credits."""
+    first_program = create_pruning_program(
+        {"C"},
+        "PROGRAM-ONE"
+    )
+
+    second_program = create_pruning_program(
+        {"C"},
+        "PROGRAM-TWO"
+    )
+
+    result = run_credit_capacity_check(
+        pruning_optimizer,
+        pruning_student,
+        [first_program, second_program],
+        pruning_dates[:3]
+    )
+
+    assert result is True
+
+@pytest.mark.parametrize(
+    "maximum_credits,expected",
+    [
+        (1, False),
+        (1.5, False),
+        (1.75, True),
+        (2, True),
+        (3.5, True)
+    ]
+)
+def test_credit_capacity_fractional_credits(
+    maximum_credits,
+    pruning_student,
+    pruning_dates,
+    expected
+):
+    """Verify capacity calculations involving fractional credits."""
+    catalog = CourseCatalog()
+
+    catalog.add_course(create_test_course("A", 0.5))
+    catalog.add_course(create_test_course("B", 1))
+    catalog.add_course(create_test_course("C", 2))
+
+    optimizer = PlanOptimizer(catalog)
+
+    program = create_pruning_program({"A", "B", "C"})
+
+    pruning_student.max_credits_per_semester = maximum_credits
+
+    result = run_credit_capacity_check(
+        optimizer,
+        pruning_student,
+        [program],
+        pruning_dates[:2]
+    )
+
+    assert result is expected
+
+def test_credit_capacity_all_requirements_completed(
+    pruning_optimizer,
+    pruning_student,
+    pruning_program
+):
+    """Verify that completed requirements need no future capacity."""
+    pruning_student.completed_courses = {"C", "F"}
+
+    result = run_credit_capacity_check(
+        pruning_optimizer,
+        pruning_student,
+        [pruning_program],
+        []
+    )
+
+    assert result is True
+
+def test_credit_capacity_no_programs(
+    pruning_optimizer,
+    pruning_student
+):
+    """Verify that no mandatory requirements need no capacity."""
+    result = run_credit_capacity_check(
+        pruning_optimizer,
+        pruning_student,
+        [],
+        []
+    )
+
+    assert result is True
+
+def test_credit_capacity_preserves_inputs(
+    pruning_optimizer,
+    pruning_student,
+    pruning_program,
+    pruning_dates
+):
+    """Verify that feasibility checking does not mutate inputs."""
+    pruning_student.completed_courses = {"A"}
+
+    state = pruning_optimizer._create_initial_state(
+        pruning_student
+    )
+
+    original_completed = pruning_student.completed_courses.copy()
+    original_dates = pruning_dates.copy()
+
+    run_credit_capacity_check(
+        pruning_optimizer,
+        pruning_student,
+        [pruning_program],
+        pruning_dates,
+        state=state
+    )
+
+    assert pruning_student.completed_courses == original_completed
+    assert pruning_dates == original_dates
+    assert state.completed_courses == frozenset({"A"})
+    assert state.semester_index == 0
+    assert state.scheduled_semesters == ()
+
+@pytest.fixture
+def availability_optimizer() -> PlanOptimizer:
+    """Create an optimizer with semester-specific courses."""
+    catalog = CourseCatalog()
+
+    course_a = create_test_course("A", 4)
+    course_a.offered_semesters = ["Spring"]
+
+    course_b = create_test_course("B", 4, ["A"])
+    course_b.offered_semesters = ["Fall"]
+
+    catalog.add_course(course_a)
+    catalog.add_course(course_b)
+
+    return PlanOptimizer(catalog)
+
+
+@pytest.mark.parametrize(
+    "completed_courses,semester_dates,expected",
+    [
+        (
+            set(),
+            [(2027, "Spring"), (2027, "Fall")],
+            True
+        ),
+        (set(), [(2027, "Fall")], False),
+        (set(), [(2027, "Spring")], False),
+        ({"A"}, [(2027, "Fall")], True),
+        ({"B"}, [], True),
+        (set(), [], False)
+    ]
+)
+def test_course_availability(
+    completed_courses,
+    semester_dates,
+    expected,
+    availability_optimizer,
+    pruning_student
+):
+    """Verify availability of required courses and prerequisites."""
+    pruning_student.completed_courses = completed_courses
+
+    program = create_pruning_program({"B"})
+
+    state = availability_optimizer._create_initial_state(
+        pruning_student
+    )
+
+    result = (
+        availability_optimizer._has_sufficient_course_availability(
+            state,
+            pruning_student,
+            [program],
+            semester_dates
+        )
+    )
+
+    assert result is expected
+
+@pytest.mark.parametrize(
+    "completed_courses,semester_dates,expected",
+    [
+        (
+            set(),
+            [(2027, "Spring"), (2027, "Fall")],
+            {"A", "B"}
+        ),
+        (
+            set(),
+            [(2027, "Fall"), (2028, "Spring")],
+            {"A"}
+        ),
+        (
+            {"A"},
+            [(2027, "Fall")],
+            {"A", "B"}
+        ),
+        ({"A"}, [], {"A"})
+    ]
+)
+def test_reachable_courses(
+    completed_courses,
+    semester_dates,
+    expected,
+    availability_optimizer,
+    pruning_student
+):
+    """Verify chronological course reachability."""
+    pruning_student.completed_courses = completed_courses
+
+    state = availability_optimizer._create_initial_state(
+        pruning_student
+    )
+
+    result = availability_optimizer._get_reachable_courses(
+        state,
+        semester_dates
+    )
+
+    assert result == expected
+    assert state.completed_courses == frozenset(completed_courses)
+
+def test_reachable_courses_same_semester(
+    pruning_optimizer,
+    pruning_student
+):
+    """Verify prerequisites cannot be completed in the same term."""
+    state = pruning_optimizer._create_initial_state(
+        pruning_student
+    )
+
+    result = pruning_optimizer._get_reachable_courses(
+        state,
+        [(2027, "Spring")]
+    )
+
+    assert result == {"A", "D"}
+
+@pytest.mark.parametrize(
+    "requirement,expected",
+    [
+        (
+            RequiredCourseRequirement(
+                requirement_id="REQ-001",
+                name="Required Courses",
+                required_courses={"A", "D"}
+            ),
+            True
+        ),
+        (
+            RequiredCourseRequirement(
+                requirement_id="REQ-002",
+                name="Required Courses",
+                required_courses={"C"}
+            ),
+            False
+        ),
+        (
+            ElectiveRequirement(
+                requirement_id="REQ-003",
+                name="Electives",
+                eligible_courses={"A", "B", "D"},
+                min_courses=2
+            ),
+            True
+        ),
+        (
+            ElectiveRequirement(
+                requirement_id="REQ-004",
+                name="Electives",
+                eligible_courses={"A", "B", "D"},
+                min_courses=3
+            ),
+            False
+        ),
+        (
+            CreditRequirement(
+                requirement_id="REQ-005",
+                name="Required Credits",
+                eligible_courses={"A", "B", "D"},
+                min_credits=8
+            ),
+            True
+        ),
+        (
+            CreditRequirement(
+                requirement_id="REQ-006",
+                name="Required Credits",
+                eligible_courses={"A", "B", "D"},
+                min_credits=12
+            ),
+            False
+        )
+    ]
+)
+def test_remaining_requirement_feasibility(
+    requirement,
+    expected,
+    pruning_optimizer,
+    pruning_student
+):
+    """Verify feasibility across supported requirement types."""
+    program = DegreeProgram(
+        program_id="FEASIBILITY",
+        name="Feasibility Test Program",
+        program_type=ProgramType.MAJOR
+    )
+
+    program.add_requirement(requirement)
+
+    state = pruning_optimizer._create_initial_state(
+        pruning_student
+    )
+
+    result = (
+        pruning_optimizer._can_satisfy_remaining_requirements(
+            state,
+            pruning_student,
+            [program],
+            [(2027, "Spring")]
+        )
+    )
+
+    assert result is expected
+    assert pruning_student.completed_courses == set()

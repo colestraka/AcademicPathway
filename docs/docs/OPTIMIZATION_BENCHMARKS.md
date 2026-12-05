@@ -65,3 +65,43 @@ Although exhaustive recursive search produced a better solution, it required sub
 - Greedy incumbent initialization
 - Larger synthetic catalog benchmarks
 - Repeated execution measurements
+
+## Benchmark 2: Constraint Pruning
+
+### Implemented Improvements
+
+- Mandatory coursework credit capacity pruning
+- Semester-based course availability analysis
+- Prerequisite-aware course reachability
+- Elective requirement feasibility checking
+- Credit requirement feasibility checking
+- Early elimination of infeasible search branches
+
+### Results
+
+| Metric | Baseline | Constraint Pruning |
+|---|---:|---:|
+| States Explored | 327 | 295 |
+| Valid Plans Found | 86 | 86 |
+| Execution Time | 0.023768 s | 0.018610 s |
+| Weighted Score | 0.601104 | 0.601104 |
+| Optimal | True | True |
+
+### Observed Improvements
+
+- Search states reduced by 9.79%.
+- Execution time reduced by 21.70%.
+- All 86 valid plans were preserved.
+- The optimal weighted score remained unchanged.
+
+### Analysis
+
+Constraint pruning reduces the search space by eliminating
+branches that cannot satisfy graduation requirements.
+
+The optimizer preserved solution quality while reducing
+the number of explored search states.
+
+Execution times represent individual benchmark runs and
+may vary between executions. Larger catalogs and repeated
+benchmarks are needed to evaluate scalability.

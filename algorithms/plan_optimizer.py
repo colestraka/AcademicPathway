@@ -483,8 +483,27 @@ class PlanOptimizer:
                 # Graduation terminates this academic pathway.
                 return
 
-            # No additional semesters remain before graduation.
             if state.semester_index >= len(semester_dates):
+                return
+
+            # Prune branches that cannot fit mandatory coursework
+            # within the remaining semester credit capacity.
+            if not self._has_sufficient_credit_capacity(
+                    state,
+                    student,
+                    programs,
+                    semester_dates
+            ):
+                return
+
+            # Prune branches whose degree requirements cannot be
+            # satisfied before the graduation deadline.
+            if not self._can_satisfy_remaining_requirements(
+                    state,
+                    student,
+                    programs,
+                    semester_dates
+            ):
                 return
 
             _, semester = semester_dates[state.semester_index]
@@ -693,4 +712,238 @@ class PlanOptimizer:
             semester_dates=semester_dates,
             preferences=preferences,
             max_states=max_states
+        )
+
+    def _get_outstanding_required_courses(
+            self,
+            mandatory_courses: set[str],
+            completed_courses: frozenset[str]
+    ) -> set[str]:
+        """Identify mandatory courses and outstanding prerequisites.
+
+        Traverse prerequisite relationships using depth-first
+        search, stopping at courses that have already been
+        completed.
+
+        Args:
+            mandatory_courses: Course IDs explicitly required
+                by degree programs.
+            completed_courses: Course IDs completed in the
+                current search state.
+
+        Returns:
+            A set containing outstanding mandatory courses
+            and their necessary prerequisites.
+        """
+        outstanding_courses: set[str] = set()
+
+        def dfs(course_id: str) -> None:
+            """Recursively identify outstanding prerequisites."""
+
+            # Completed courses require no additional coursework.
+            if course_id in completed_courses:
+                return
+
+            # Avoid revisiting shared prerequisites.
+            if course_id in outstanding_courses:
+                return
+
+            outstanding_courses.add(course_id)
+
+            for prerequisite in self.graph.get_direct_prerequisites(
+                    course_id
+            ):
+                dfs(prerequisite)
+
+        for course_id in mandatory_courses:
+            dfs(course_id)
+
+        return outstanding_courses
+
+    def _has_sufficient_credit_capacity(
+            self,
+            state: SearchState,
+            student: Student,
+            programs: list[DegreeProgram],
+            semester_dates: list[tuple[int, str]]
+    ) -> bool:
+        """Determine whether remaining credit capacity is sufficient.
+
+        Calculate a conservative lower bound on required credits
+        using outstanding mandatory courses and their prerequisites.
+
+        Args:
+            state: Current academic planning search state.
+            student: Student whose academic plan is being optimized.
+            programs: Degree programs the student must satisfy.
+            semester_dates: Complete planning timeline.
+
+        Returns:
+            True if remaining credit capacity is sufficient for
+            mandatory coursework, otherwise False.
+        """
+        remaining_semesters = (
+                len(semester_dates) - state.semester_index
+        )
+
+        remaining_credit_capacity = (
+                remaining_semesters * student.max_credits_per_semester
+        )
+
+        # Evaluate requirements using the current search branch.
+        projected_student = copy(student)
+        projected_student.completed_courses = set(
+            state.completed_courses
+        )
+
+        mandatory_courses = self.generator._get_mandatory_courses(
+            projected_student,
+            programs
+        )
+
+        outstanding_courses = self._get_outstanding_required_courses(
+            mandatory_courses,
+            state.completed_courses
+        )
+
+        required_credits = self.generator._calculate_total_credits(
+            outstanding_courses
+        )
+
+        # Allow a small tolerance for floating-point rounding.
+        return required_credits <= remaining_credit_capacity + 1e-9
+
+    def _has_sufficient_course_availability(
+        self,
+        state: SearchState,
+        student: Student,
+        programs: list[DegreeProgram],
+        semester_dates: list[tuple[int, str]]
+    ) -> bool:
+        """Determine whether outstanding required courses are offered.
+
+        Check whether every mandatory course and outstanding
+        prerequisite is offered during at least one remaining
+        semester.
+
+        Args:
+            state: Current academic planning search state.
+            student: Student whose plan is being optimized.
+            programs: Degree programs the student must satisfy.
+            semester_dates: Complete planning timeline.
+
+        Returns:
+            True if every outstanding required course is offered
+            during at least one remaining semester, otherwise False.
+        """
+        remaining_semesters = {
+            semester
+            for _, semester in semester_dates[state.semester_index:]
+        }
+
+        projected_student = copy(student)
+        projected_student.completed_courses = set(
+            state.completed_courses
+        )
+
+        mandatory_courses = self.generator._get_mandatory_courses(
+            projected_student,
+            programs
+        )
+
+        outstanding_courses = self._get_outstanding_required_courses(
+            mandatory_courses,
+            state.completed_courses
+        )
+
+        for course_id in outstanding_courses:
+            course = self.catalog.get_course(course_id)
+
+            if course is None:
+                raise ValueError(
+                    f"Course {course_id} does not exist in catalog."
+                )
+
+            # At least one remaining semester must offer the course.
+            if not any(
+                course.is_offered(semester)
+                for semester in remaining_semesters
+            ):
+                return False
+
+        return True
+
+    def _get_reachable_courses(
+        self,
+        state: SearchState,
+        semester_dates: list[tuple[int, str]]
+    ) -> set[str]:
+        """Identify courses reachable before the graduation deadline.
+
+        Simulate course completion across remaining semesters
+        while ignoring semester credit limits. This provides
+        an optimistic estimate of achievable coursework.
+
+        Args:
+            state: Current academic planning search state.
+            semester_dates: Complete planning timeline.
+
+        Returns:
+            A set containing previously completed courses
+            and all potentially reachable future courses.
+        """
+        reachable_courses = set(state.completed_courses)
+
+        for _, semester in semester_dates[state.semester_index:]:
+            eligible_courses = self.catalog.get_eligible_courses(
+                reachable_courses,
+                semester
+            )
+
+            # Update only after determining all eligible courses
+            # to prevent same-semester prerequisite completion.
+            reachable_courses.update(
+                course.course_id
+                for course in eligible_courses
+            )
+
+        return reachable_courses
+
+    def _can_satisfy_remaining_requirements(
+        self,
+        state: SearchState,
+        student: Student,
+        programs: list[DegreeProgram],
+        semester_dates: list[tuple[int, str]]
+    ) -> bool:
+        """Determine whether remaining degree requirements are reachable.
+
+        Evaluate degree requirements using an optimistic projection
+        of all courses that could be completed before graduation.
+
+        Args:
+            state: Current academic planning search state.
+            student: Student whose plan is being optimized.
+            programs: Degree programs the student must satisfy.
+            semester_dates: Complete planning timeline.
+
+        Returns:
+            True if all degree requirements could potentially
+            be satisfied, otherwise False.
+        """
+        reachable_courses = self._get_reachable_courses(
+            state,
+            semester_dates
+        )
+
+        # Evaluate optimistic completion without modifying the student.
+        projected_student = copy(student)
+        projected_student.completed_courses = reachable_courses
+
+        return all(
+            program.is_satisfied(
+                projected_student,
+                self.catalog
+            )
+            for program in programs
         )
