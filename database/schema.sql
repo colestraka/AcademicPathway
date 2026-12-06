@@ -236,3 +236,76 @@ CREATE TABLE IF NOT EXISTS degree_requirement_courses (
 -- Improve queries that locate requirements referencing a course.
 CREATE INDEX IF NOT EXISTS idx_requirement_course_id
     ON degree_requirement_courses(course_id);
+
+
+-- Store academic plans associated with students.
+CREATE TABLE IF NOT EXISTS academic_plans (
+    plan_id TEXT NOT NULL PRIMARY KEY,
+    student_id TEXT NOT NULL,
+
+    FOREIGN KEY (student_id)
+        REFERENCES students(student_id)
+        ON DELETE CASCADE,
+
+    CHECK (length(trim(plan_id)) > 0)
+);
+
+
+-- Store individual semesters within academic plans.
+CREATE TABLE IF NOT EXISTS semester_plans (
+    plan_id TEXT NOT NULL,
+    year INTEGER NOT NULL,
+    semester TEXT NOT NULL,
+    min_credits REAL NOT NULL,
+    max_credits REAL NOT NULL,
+
+    PRIMARY KEY (plan_id, year, semester),
+
+    FOREIGN KEY (plan_id)
+        REFERENCES academic_plans(plan_id)
+        ON DELETE CASCADE,
+
+    CHECK (year > 0),
+    CHECK (semester IN ('Fall', 'Spring')),
+    CHECK (min_credits >= 0),
+    CHECK (max_credits > 0),
+    CHECK (min_credits <= max_credits)
+);
+
+
+-- Associate courses with individual semester plans.
+CREATE TABLE IF NOT EXISTS semester_plan_courses (
+    plan_id TEXT NOT NULL,
+    year INTEGER NOT NULL,
+    semester TEXT NOT NULL,
+    course_id TEXT NOT NULL,
+
+    PRIMARY KEY (
+        plan_id,
+        year,
+        semester,
+        course_id
+    ),
+
+    FOREIGN KEY (plan_id, year, semester)
+        REFERENCES semester_plans(
+            plan_id,
+            year,
+            semester
+        )
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (course_id)
+        REFERENCES courses(course_id)
+        ON DELETE RESTRICT
+);
+
+
+-- Improve queries that retrieve plans for a student.
+CREATE INDEX IF NOT EXISTS idx_plan_student_id
+    ON academic_plans(student_id);
+
+
+-- Improve queries that locate scheduled courses.
+CREATE INDEX IF NOT EXISTS idx_scheduled_course_id
+    ON semester_plan_courses(course_id);
