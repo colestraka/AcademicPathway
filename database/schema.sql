@@ -135,3 +135,104 @@ CREATE TABLE IF NOT EXISTS student_completed_courses (
 -- Improve queries that search for students by completed course.
 CREATE INDEX IF NOT EXISTS idx_completed_course_id
     ON student_completed_courses(course_id);
+
+
+-- Store academic majors, minors, and general education programs.
+CREATE TABLE IF NOT EXISTS degree_programs (
+    program_id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    program_type TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+
+    CHECK (length(trim(program_id)) > 0),
+    CHECK (length(trim(name)) > 0),
+    CHECK (
+        program_type IN (
+            'Major',
+            'Minor',
+            'General Education'
+        )
+    )
+);
+
+
+-- Store the different types of degree requirements.
+CREATE TABLE IF NOT EXISTS degree_requirements (
+    program_id TEXT NOT NULL,
+    requirement_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    requirement_type TEXT NOT NULL,
+    min_courses INTEGER,
+    min_credits REAL,
+
+    PRIMARY KEY (program_id, requirement_id),
+
+    FOREIGN KEY (program_id)
+        REFERENCES degree_programs(program_id)
+        ON DELETE CASCADE,
+
+    CHECK (length(trim(requirement_id)) > 0),
+    CHECK (length(trim(name)) > 0),
+
+    CHECK (
+        requirement_type IN (
+            'REQUIRED',
+            'ELECTIVE',
+            'CREDIT'
+        )
+    ),
+
+    -- Ensure each requirement has the appropriate attributes.
+    CHECK (
+        (
+            requirement_type = 'REQUIRED'
+            AND min_courses IS NULL
+            AND min_credits IS NULL
+        )
+        OR
+        (
+            requirement_type = 'ELECTIVE'
+            AND min_courses IS NOT NULL
+            AND min_courses > 0
+            AND min_credits IS NULL
+        )
+        OR
+        (
+            requirement_type = 'CREDIT'
+            AND min_courses IS NULL
+            AND min_credits IS NOT NULL
+            AND min_credits > 0
+        )
+    )
+);
+
+
+-- Associate requirements with required or eligible courses.
+CREATE TABLE IF NOT EXISTS degree_requirement_courses (
+    program_id TEXT NOT NULL,
+    requirement_id TEXT NOT NULL,
+    course_id TEXT NOT NULL,
+
+    PRIMARY KEY (
+        program_id,
+        requirement_id,
+        course_id
+    ),
+
+    FOREIGN KEY (program_id, requirement_id)
+        REFERENCES degree_requirements(
+            program_id,
+            requirement_id
+        )
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (course_id)
+        REFERENCES courses(course_id)
+        ON DELETE RESTRICT
+);
+
+
+-- Improve queries that locate requirements referencing a course.
+CREATE INDEX IF NOT EXISTS idx_requirement_course_id
+    ON degree_requirement_courses(course_id);
