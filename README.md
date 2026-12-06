@@ -277,6 +277,52 @@ computational resources. Additional constraint pruning,
 memoization, and branch-and-bound techniques are planned
 to improve search efficiency.
 
+## Database Persistence
+
+Academic Pathway uses SQLite to persist academic information
+through a modular repository layer.
+
+Supported persistent entities:
+
+- Courses and prerequisite relationships
+- Course availability and requirement classifications
+- Student profiles and completed coursework
+- Degree programs and polymorphic degree requirements
+- Academic plans and semester schedules
+
+The repository layer supports CRUD operations, foreign key
+constraints, cascading deletion, and transactional updates.
+
+## Application Architecture
+
+| Layer | Responsibility |
+|---|---|
+| Models | Academic domain objects |
+| Algorithms | Planning, validation, and optimization |
+| Database | SQLite connections and relational schema |
+| Repositories | Persistent storage and object reconstruction |
+| Services | Coordination of planning and persistence |
+| API | HTTP communication (planned) |
+| Frontend | Interactive user interface (planned) |
+
+## Running the Application
+
+### In-Memory Demonstration
+
+```bash
+python main.py
+```
+
+### Database-Backed Demonstration
+
+```bash
+python database_demo.py
+```
+
+The database-backed demonstration initializes a SQLite
+database, populates sample academic information, generates
+an academic plan, saves it, and retrieves it for validation.
+
 ## Running the Application
 
 Run the academic planning demonstration:
