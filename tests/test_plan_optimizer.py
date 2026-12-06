@@ -4189,3 +4189,124 @@ def test_feasibility_cache_is_independent(
 
     assert first_result.score == second_result.score
     assert first_result.states_explored == second_result.states_explored
+
+def test_score_lower_bound(
+    pruning_optimizer,
+    pruning_student,
+    pruning_program,
+    pruning_dates
+):
+    """Verify the lower bound includes mandatory coursework."""
+    state = pruning_optimizer._create_initial_state(
+        pruning_student
+    )
+
+    preferences = OptimizationPreferences()
+
+    result = pruning_optimizer._calculate_score_lower_bound(
+        state,
+        pruning_student,
+        [pruning_program],
+        pruning_dates,
+        preferences
+    )
+
+    assert result == pytest.approx(10 / 23)
+
+def test_lower_bound_does_not_exceed_optimal_score(
+    search_optimizer,
+    search_student,
+    search_program,
+    search_dates,
+    search_preferences
+):
+    """Verify the lower bound does not exceed a known optimal score."""
+    state = search_optimizer._create_initial_state(
+        search_student
+    )
+
+    lower_bound = (
+        search_optimizer._calculate_score_lower_bound(
+            state,
+            search_student,
+            [search_program],
+            search_dates,
+            search_preferences
+        )
+    )
+
+    result = run_test_search(
+        search_optimizer,
+        search_student,
+        search_program,
+        search_dates,
+        search_preferences
+    )
+
+    assert result.is_optimal
+    assert result.score is not None
+
+    optimal_score = result.score.calculate_weighted_score(
+        search_preferences
+    )
+
+    assert lower_bound <= optimal_score
+
+def test_branch_and_bound_prunes_suboptimal_branches(
+    preference_optimizer,
+    preference_student,
+    preference_program,
+    monkeypatch
+):
+    """Verify branch-and-bound reduces unnecessary exploration."""
+    preferences = OptimizationPreferences(
+        early_graduation_weight=5,
+        workload_balance_weight=0,
+        unnecessary_courses_weight=0,
+        unnecessary_credits_weight=0,
+        heavy_workload_weight=0,
+        graduation_date_weight=0
+    )
+
+    optimized_result = preference_optimizer.optimize_plan(
+        plan_id="BOUNDED",
+        student=preference_student,
+        programs=[preference_program],
+        start_year=2027,
+        start_semester="Spring",
+        preferences=preferences
+    )
+
+    # Disable score-based pruning to establish a baseline.
+    monkeypatch.setattr(
+        preference_optimizer,
+        "_calculate_score_lower_bound",
+        lambda *args, **kwargs: 0.0
+    )
+
+    baseline_result = preference_optimizer.optimize_plan(
+        plan_id="UNBOUNDED",
+        student=preference_student,
+        programs=[preference_program],
+        start_year=2027,
+        start_semester="Spring",
+        preferences=preferences
+    )
+
+    assert optimized_result.is_optimal
+    assert baseline_result.is_optimal
+
+    assert optimized_result.score is not None
+    assert baseline_result.score is not None
+
+    assert (
+        optimized_result.score.calculate_weighted_score(preferences)
+        == pytest.approx(
+            baseline_result.score.calculate_weighted_score(preferences)
+        )
+    )
+
+    assert (
+        optimized_result.states_explored
+        < baseline_result.states_explored
+    )

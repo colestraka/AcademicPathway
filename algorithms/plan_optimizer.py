@@ -538,6 +538,24 @@ class PlanOptimizer:
             if not is_feasible(state):
                 return
 
+            # Eliminate branches that cannot improve the best known plan.
+            if best_score is not None:
+                lower_bound = self._calculate_score_lower_bound(
+                    state,
+                    student,
+                    programs,
+                    semester_dates,
+                    preferences
+                )
+
+                incumbent_score = best_score.calculate_weighted_score(
+                    preferences
+                )
+
+                # Allow a small tolerance for floating-point rounding.
+                if lower_bound > incumbent_score + 1e-9:
+                    return
+
             _, semester = semester_dates[state.semester_index]
 
             eligible_courses = self._get_eligible_courses(
@@ -981,3 +999,141 @@ class PlanOptimizer:
             )
             for program in programs
         )
+
+    def _calculate_heavy_workload_lower_bound(
+        self,
+        state: SearchState,
+        student: Student,
+        total_semesters: int
+    ) -> float:
+        """Calculate a lower bound on the heavy workload penalty.
+
+        Existing semester workloads cannot be removed from a
+        continuation of the current search state.
+
+        Args:
+            state: Current academic planning search state.
+            student: Student whose plan is being optimized.
+            total_semesters: Maximum available planning semesters.
+
+        Returns:
+            Minimum possible heavy workload penalty.
+        """
+        if total_semesters <= 0:
+            return 0.0
+
+        total_squared_utilization = 0.0
+
+        for course_ids in state.scheduled_semesters:
+            semester_credits = (
+                self.generator._calculate_total_credits(course_ids)
+            )
+
+            utilization = min(
+                1.0,
+                semester_credits / student.max_credits_per_semester
+            )
+
+            total_squared_utilization += utilization ** 2
+
+        # Use the maximum possible number of semesters to
+        # avoid overestimating the final workload penalty.
+        return total_squared_utilization / total_semesters
+
+    def _calculate_score_lower_bound(
+        self,
+        state: SearchState,
+        student: Student,
+        programs: list[DegreeProgram],
+        semester_dates: list[tuple[int, str]],
+        preferences: OptimizationPreferences
+    ) -> float:
+        """Calculate an optimistic lower bound on a branch's score.
+
+        Estimate the minimum possible optimization penalties
+        using scheduled coursework and outstanding mandatory
+        requirements.
+
+        Args:
+            state: Current academic planning search state.
+            student: Student whose plan is being optimized.
+            programs: Degree programs the student must satisfy.
+            semester_dates: Complete planning timeline.
+            preferences: Optimization objective weights.
+
+        Returns:
+            A conservative lower bound on the weighted score
+            of any valid continuation of the current state.
+        """
+        projected_student = copy(student)
+        projected_student.completed_courses = set(
+            state.completed_courses
+        )
+
+        mandatory_courses = self.generator._get_mandatory_courses(
+            projected_student,
+            programs
+        )
+
+        outstanding_courses = self._get_outstanding_required_courses(
+            mandatory_courses,
+            state.completed_courses
+        )
+
+        # Identify courses scheduled during the current search.
+        scheduled_courses = (
+            set(state.completed_courses)
+            - student.completed_courses
+        )
+
+        # Every valid continuation must include these courses.
+        minimum_courses = scheduled_courses | outstanding_courses
+
+        remaining_catalog_courses = {
+            course.course_id
+            for course in self.catalog.get_all_courses()
+        } - student.completed_courses
+
+        minimum_credits = self.generator._calculate_total_credits(
+            minimum_courses
+        )
+
+        available_credits = self.generator._calculate_total_credits(
+            remaining_catalog_courses
+        )
+
+        course_penalty = (
+            len(minimum_courses) / len(remaining_catalog_courses)
+            if remaining_catalog_courses
+            else 0.0
+        )
+
+        credit_penalty = (
+            min(1.0, minimum_credits / available_credits)
+            if available_credits > 0
+            else 0.0
+        )
+
+        early_graduation_penalty = min(
+            1.0,
+            state.semester_index / len(semester_dates)
+        )
+
+        heavy_workload_penalty = (
+            self._calculate_heavy_workload_lower_bound(
+                state,
+                student,
+                len(semester_dates)
+            )
+        )
+
+        lower_bound = PlanScore(
+            early_graduation_penalty=early_graduation_penalty,
+            workload_balance_penalty=0.0,
+            unnecessary_courses_penalty=course_penalty,
+            unnecessary_credits_penalty=credit_penalty,
+            heavy_workload_penalty=heavy_workload_penalty,
+            graduation_date_penalty=0.0
+        )
+
+        return lower_bound.calculate_weighted_score(preferences)

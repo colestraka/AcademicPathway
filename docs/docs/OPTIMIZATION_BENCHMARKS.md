@@ -140,3 +140,49 @@ computations.
 
 Repeated benchmarks with larger catalogs are necessary
 to determine the overall runtime benefit.
+
+## Benchmark 4: Branch-and-Bound Optimization
+
+### Implemented Improvements
+
+- Conservative weighted score lower bounds
+- Incumbent-based branch pruning
+- Mandatory coursework and credit lower bounds
+- Heavy workload lower bounds
+- Floating-point comparison tolerance
+
+### Results
+
+| Metric | Original Optimizer | Final Optimizer |
+|---|---:|---:|
+| States Explored | 327 | 295 |
+| Valid Plans Found | 86 | 86 |
+| Execution Time | 0.023768 s | 0.019917 s |
+| Weighted Score | 0.601104 | 0.601104 |
+| Cache Hit Rate | N/A | 60.87% |
+| Optimal | True | True |
+
+### Analysis
+
+The final optimizer explored 9.79% fewer states than
+the original recursive implementation.
+
+Memoization eliminated 84 repeated feasibility
+evaluations while preserving the optimal score.
+
+Branch-and-bound did not produce additional state
+reductions in the sample catalog.
+
+Individual execution times fluctuated throughout
+development. Larger catalogs and repeated benchmarks
+are necessary to establish reliable runtime improvements.
+
+### Limitations
+
+- Search complexity remains exponential in the worst case.
+- Memoization introduces additional memory consumption.
+- Lower-bound effectiveness depends on the problem instance.
+- Search budgets may prevent optimality guarantees.
+- Optimality applies to the modeled search space.
+- Semester combination generation can become expensive
+  for large course catalogs.
