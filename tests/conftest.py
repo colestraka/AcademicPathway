@@ -32,6 +32,13 @@ from models.validation_result import (
 
 from algorithms.plan_generator import PlanGenerator
 
+from fastapi.testclient import TestClient
+
+from api.app import app
+from api.dependencies import get_planning_service
+from database.connection import DatabaseManager
+from services.academic_planning_service import AcademicPlanningService
+
 @pytest.fixture
 def cs1():
     """Create a sample course with no prerequisites."""
@@ -326,3 +333,34 @@ def full_cs_program():
     )
 
     return program
+
+@pytest.fixture
+def api_client(
+    tmp_path,
+    requirement_catalog,
+    planning_student,
+    full_cs_program
+):
+    """Provide an API client connected to an isolated test database."""
+    database = DatabaseManager(tmp_path / "api_test.db")
+    database.initialize_database()
+
+    service = AcademicPlanningService(database)
+
+    service.course_repository.add_courses(
+        requirement_catalog.get_all_courses()
+    )
+
+    planning_student.min_credits_per_semester = 0
+
+    service.student_repository.add_student(planning_student)
+    service.program_repository.add_program(full_cs_program)
+
+    # Redirect API requests to the isolated test database.
+    app.dependency_overrides[get_planning_service] = lambda: service
+
+    try:
+        with TestClient(app) as client:
+            yield client
+    finally:
+        app.dependency_overrides.pop(get_planning_service, None)

@@ -1,6 +1,8 @@
 """Configure the Academic Pathway REST API."""
 
 from fastapi import FastAPI
+from api.routes.courses import router as courses_router
+from api.routes.programs import router as programs_router
 
 
 app = FastAPI(
@@ -11,6 +13,10 @@ app = FastAPI(
     ),
     version="1.0.0"
 )
+
+app.include_router(courses_router)
+
+app.include_router(programs_router)
 
 
 @app.get("/", tags=["System"])
