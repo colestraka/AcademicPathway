@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from api.routes.courses import router as courses_router
 from api.routes.programs import router as programs_router
-
+from api.routes.students import router as students_router
 
 app = FastAPI(
     title="Academic Pathway Optimizer API",
@@ -17,6 +17,8 @@ app = FastAPI(
 app.include_router(courses_router)
 
 app.include_router(programs_router)
+
+app.include_router(students_router)
 
 
 @app.get("/", tags=["System"])
