@@ -16,6 +16,8 @@ from api.schemas.student import (
 from models.student import Student
 from services.academic_planning_service import AcademicPlanningService
 
+from api.schemas.academic_plan import AcademicPlanResponse
+from api.serializers import serialize_plan
 
 router = APIRouter(
     prefix="/students",
@@ -240,3 +242,40 @@ def delete_student(
         )
 
     return Response(status_code=204)
+
+@router.get(
+    "/{student_id}/plans",
+    response_model=list[AcademicPlanResponse]
+)
+def get_student_plans(
+    student_id: str,
+    service: PlanningService
+) -> list[AcademicPlanResponse]:
+    """Retrieve all academic plans belonging to a student.
+
+    Args:
+        student_id: Unique student identifier.
+        service: Injected academic planning service.
+
+    Returns:
+        List of the student's saved academic plans.
+
+    Raises:
+        HTTPException: If the student does not exist.
+    """
+    student = service.student_repository.get_student(student_id)
+
+    if student is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Student not found: {student_id}"
+        )
+
+    plans = service.plan_repository.get_plans_by_student(
+        student_id
+    )
+
+    return [
+        serialize_plan(plan)
+        for plan in plans
+    ]
