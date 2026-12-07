@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Academic Pathway Optimizer</title>
+
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <script type="module" src="/static/js/app.js"></script>
+</head>
+
+<body>
+
+    <!-- Application navigation -->
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>Academic Pathway</h2>
+            <p>Academic Planning Optimizer</p>
+        </div>
+
+        <p class="navigation-label">WORKSPACE</p>
+
+        <nav class="navigation">
+    <button class="nav-item active" data-page="dashboard">
+        Dashboard
+    </button>
+
+    <button class="nav-item" data-page="students">
+        Students
+    </button>
+
+    <button class="nav-item" data-page="courses">
+        Course Catalog
+    </button>
+
+    <button class="nav-item" data-page="programs">
+        Degree Programs
+    </button>
+
+    <button class="nav-item" data-page="planner">
+        Academic Planner
+    </button>
+
+    <button class="nav-item" data-page="saved-plans">
+        Saved Plans
+    </button>
+</nav>
+
+        <div class="sidebar-footer">
+            Academic Pathway v1.0
+        </div>
+    </aside>
+
+    <!-- Main application workspace -->
+    <main class="workspace">
+
+        <header class="topbar">
+            <span id="breadcrumb">Workspace / Dashboard</span>
+
+            <div class="connection-status" role="status">
+                <span id="status-indicator"></span>
+                <span id="api-status">Connecting...</span>
+            </div>
+        </header>
+
+        <section class="page-content" id="page-content">
+
+            <div class="page-heading">
+                <h1>Dashboard</h1>
+                <p>Build your personalized pathway to graduation.</p>
+            </div>
+
+            <!-- Application statistics -->
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <p>Students</p>
+                    <h2 id="student-count">—</h2>
+                </article>
+
+                <article class="stat-card">
+                    <p>Available Courses</p>
+                    <h2 id="course-count">—</h2>
+                </article>
+
+                <article class="stat-card">
+                    <p>Degree Programs</p>
+                    <h2 id="program-count">—</h2>
+                </article>
+
+            </div>
+
+            <section class="panel">
+                <h2>Welcome to Academic Pathway</h2>
+
+                <p>
+                    Generate, validate, and optimize academic plans
+                    based on degree requirements, course prerequisites,
+                    and individual graduation goals.
+                </p>
+            </section>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
+
