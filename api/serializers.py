@@ -27,6 +27,17 @@ from models.academic_plan import AcademicPlan
 from models.semester_plan import SemesterPlan
 from models.validation_result import ValidationResult
 
+from api.schemas.academic_plan import (
+    PlanGenerationResponse,
+    PlanOptimizationResponse,
+    PlanScoreResponse
+)
+
+from models.plan_generation_result import PlanGenerationResult
+from models.optimization_result import OptimizationResult
+from models.optimization_preferences import OptimizationPreferences
+from models.plan_score import PlanScore
+
 def serialize_requirement(
     requirement: DegreeRequirement
 ) -> DegreeRequirementResponse:
@@ -168,4 +179,89 @@ def serialize_validation_result(
             )
             for issue in result.get_all_issues()
         ]
+    )
+
+def serialize_generation_result(
+    result: PlanGenerationResult
+) -> PlanGenerationResponse:
+    """Convert a generation result into an API response.
+
+    Args:
+        result: Result produced by the greedy planning algorithm.
+
+    Returns:
+        Serialized generation result.
+    """
+    return PlanGenerationResponse(
+        plan=serialize_plan(result.plan),
+        validation_result=serialize_validation_result(
+            result.validation_result
+        ),
+        unscheduled_courses=sorted(result.unscheduled_courses),
+        is_complete=result.is_complete,
+        is_successful=result.is_successful
+    )
+
+
+def serialize_plan_score(
+    score: PlanScore,
+    preferences: OptimizationPreferences
+) -> PlanScoreResponse:
+    """Convert an optimization score into an API response.
+
+    Args:
+        score: Individual optimization penalties.
+        preferences: Weights used to evaluate the plan.
+
+    Returns:
+        Serialized score containing all penalties and the weighted score.
+    """
+    return PlanScoreResponse(
+        early_graduation_penalty=score.early_graduation_penalty,
+        workload_balance_penalty=score.workload_balance_penalty,
+        unnecessary_courses_penalty=score.unnecessary_courses_penalty,
+        unnecessary_credits_penalty=score.unnecessary_credits_penalty,
+        heavy_workload_penalty=score.heavy_workload_penalty,
+        graduation_date_penalty=score.graduation_date_penalty,
+        weighted_score=score.calculate_weighted_score(preferences)
+    )
+
+
+def serialize_optimization_result(
+    result: OptimizationResult,
+    preferences: OptimizationPreferences
+) -> PlanOptimizationResponse:
+    """Convert an optimization result into an API response.
+
+    Args:
+        result: Result produced by the plan optimizer.
+        preferences: Optimization weights used during the search.
+
+    Returns:
+        Serialized optimization result and search statistics.
+    """
+    return PlanOptimizationResponse(
+        plan=(
+            serialize_plan(result.plan)
+            if result.plan is not None
+            else None
+        ),
+        score=(
+            serialize_plan_score(result.score, preferences)
+            if result.score is not None
+            else None
+        ),
+        validation_result=(
+            serialize_validation_result(result.validation_result)
+            if result.validation_result is not None
+            else None
+        ),
+        states_explored=result.states_explored,
+        valid_plans_found=result.valid_plans_found,
+        search_completed=result.search_completed,
+        is_successful=result.is_successful,
+        is_optimal=result.is_optimal,
+        cache_hits=result.cache_hits,
+        cache_misses=result.cache_misses,
+        cache_hit_rate=result.cache_hit_rate
     )

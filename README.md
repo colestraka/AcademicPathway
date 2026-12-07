@@ -293,6 +293,85 @@ Supported persistent entities:
 The repository layer supports CRUD operations, foreign key
 constraints, cascading deletion, and transactional updates.
 
+## REST API
+
+The Academic Pathway Optimizer provides a REST API built with FastAPI, connecting the academic planning engine to external clients through standardized JSON requests and responses.
+
+### API Features
+
+- Course catalog retrieval
+- Degree program and requirement retrieval
+- Student management through CRUD operations
+- Academic plan retrieval and deletion
+- Academic plan validation
+- Automatic academic plan generation
+- Configurable academic plan optimization
+- SQLite-backed persistence
+- Pydantic request and response validation
+- Interactive OpenAPI documentation
+- Automated API integration testing
+
+### Running the API
+
+Install project dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Initialize and populate the database with demonstration data:
+
+```bash
+python seed_database.py
+```
+
+Start the development server:
+
+```bash
+python -m uvicorn api.app:app --reload
+```
+
+### API Documentation
+
+| Resource | URL |
+|---|---|
+| API Root | http://127.0.0.1:8000/ |
+| Health Check | http://127.0.0.1:8000/health |
+| Swagger UI | http://127.0.0.1:8000/docs |
+| ReDoc | http://127.0.0.1:8000/redoc |
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Application information |
+| GET | `/health` | API health check |
+| GET | `/courses` | Retrieve all courses |
+| GET | `/courses/{course_id}` | Retrieve a course |
+| GET | `/programs` | Retrieve all degree programs |
+| GET | `/programs/{program_id}` | Retrieve a degree program |
+| GET | `/students` | Retrieve all students |
+| GET | `/students/{student_id}` | Retrieve a student |
+| POST | `/students` | Create a student |
+| PUT | `/students/{student_id}` | Update a student |
+| DELETE | `/students/{student_id}` | Delete a student |
+| GET | `/students/{student_id}/plans` | Retrieve a student's saved plans |
+| GET | `/plans/{plan_id}` | Retrieve an academic plan |
+| DELETE | `/plans/{plan_id}` | Delete an academic plan |
+| POST | `/plans/{plan_id}/validate` | Validate an academic plan |
+| POST | `/plans/generate` | Generate an academic plan |
+| POST | `/plans/optimize` | Optimize an academic plan |
+
+### Current Limitations
+
+- The application uses demonstration academic data.
+- Authentication and authorization are not yet implemented.
+- The API is intended for local development.
+- Planning requests support a maximum horizon of 20 semesters.
+- API optimization requests currently support catalogs containing at most 16 courses and a maximum search budget of 100,000 states.
+- Optimization limits do not guarantee a fixed execution time.
+- Larger academic catalogs will require additional optimization improvements.
+
 ## Application Architecture
 
 | Layer | Responsibility |
@@ -323,17 +402,6 @@ The database-backed demonstration initializes a SQLite
 database, populates sample academic information, generates
 an academic plan, saves it, and retrieves it for validation.
 
-## Running the Application
-
-Run the academic planning demonstration:
-
-```bash
-python main.py
-```
-
-The demonstration uses a fictional course catalog, degree
-program, and student record to automatically generate and
-validate a multi-semester academic plan.
 
 ### Up Next
 - Multi-semester plan generation
