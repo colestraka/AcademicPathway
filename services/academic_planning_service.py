@@ -24,6 +24,9 @@ from repositories.academic_plan_repository import (
     AcademicPlanRepository
 )
 
+from algorithms.plan_scorer import PlanScorer
+from models.plan_comparison_result import PlanComparisonResult
+from models.optimization_preferences import OptimizationPreferences
 
 class AcademicPlanningService:
     """Coordinate academic planning algorithms and repositories."""
@@ -249,4 +252,81 @@ class AcademicPlanningService:
             plan,
             student,
             programs
+        )
+
+    def compare_plans(
+        self,
+        plan_id: str,
+        student_id: str,
+        program_ids: list[str],
+        start_year: int,
+        start_semester: str,
+        preferences: OptimizationPreferences | None = None,
+        max_states: int = 100_000
+    ) -> PlanComparisonResult:
+        """Compare greedy and optimized academic planning algorithms.
+
+        Both algorithms use the same catalog, student, degree
+        programs, and starting semester. Neither plan is saved.
+
+        Args:
+            plan_id: Base identifier for the generated plans.
+            student_id: Student identifier.
+            program_ids: Degree program identifiers.
+            start_year: Starting academic year.
+            start_semester: Starting academic semester.
+            preferences: Optimization scoring preferences.
+            max_states: Maximum optimization search states.
+
+        Returns:
+            Results and scores for both planning algorithms.
+        """
+        if preferences is None:
+            preferences = OptimizationPreferences()
+
+        catalog = self.load_catalog()
+        student = self._get_student(student_id)
+        programs = self._get_programs(program_ids)
+
+        generator = PlanGenerator(catalog)
+        optimizer = PlanOptimizer(catalog)
+        scorer = PlanScorer()
+
+        # Generate a baseline plan using the greedy algorithm.
+        greedy_result = generator.generate_plan(
+            plan_id=f"{plan_id}-GREEDY",
+            student=student,
+            programs=programs,
+            start_year=start_year,
+            start_semester=start_semester
+        )
+
+        # Score only successful greedy plans.
+        greedy_score = None
+
+        if greedy_result.is_successful:
+            greedy_score = scorer.score_plan(
+                plan=greedy_result.plan,
+                student=student,
+                catalog=catalog,
+                start_year=start_year,
+                start_semester=start_semester
+            )
+
+        # Search for an optimized plan using identical inputs.
+        optimized_result = optimizer.optimize_plan(
+            plan_id=f"{plan_id}-OPTIMIZED",
+            student=student,
+            programs=programs,
+            start_year=start_year,
+            start_semester=start_semester,
+            preferences=preferences,
+            max_states=max_states
+        )
+
+        return PlanComparisonResult(
+            greedy_result=greedy_result,
+            greedy_score=greedy_score,
+            optimized_result=optimized_result,
+            preferences=preferences
         )

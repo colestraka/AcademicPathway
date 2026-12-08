@@ -35,6 +35,12 @@ from api.serializers import (
 
 from models.optimization_preferences import OptimizationPreferences
 
+from api.schemas.academic_plan import (
+    PlanComparisonRequest,
+    PlanComparisonResponse
+)
+
+from api.serializers import serialize_comparison_result
 
 router = APIRouter(
     prefix="/plans",
@@ -337,3 +343,70 @@ def optimize_plan(
         result,
         preferences
     )
+
+@router.post(
+    "/compare",
+    response_model=PlanComparisonResponse
+)
+def compare_plans(
+    request: PlanComparisonRequest,
+    service: PlanningService
+) -> PlanComparisonResponse:
+    """Compare greedy and optimized academic planning algorithms.
+
+    Args:
+        request: Shared planning parameters and optimization
+            preferences.
+        service: Injected academic planning service.
+
+    Returns:
+        Both planning results, weighted scores, and percentage
+        score improvement.
+
+    Raises:
+        HTTPException: If the request is invalid or exceeds
+            the supported optimization limits.
+    """
+    # Comparisons are read-only and do not save academic plans.
+    if request.save:
+        raise HTTPException(
+            status_code=422,
+            detail="Plan comparisons do not support automatic saving."
+        )
+
+    _validate_planning_request(request, service)
+
+    # Apply the same catalog restriction as the optimizer.
+    catalog = service.load_catalog()
+
+    if len(catalog.get_all_courses()) > 16:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Optimization currently supports catalogs "
+                "containing at most 16 courses."
+            )
+        )
+
+    try:
+        preferences = OptimizationPreferences(
+            **request.preferences.model_dump()
+        )
+
+        result = service.compare_plans(
+            plan_id=request.plan_id,
+            student_id=request.student_id,
+            program_ids=request.program_ids,
+            start_year=request.start_year,
+            start_semester=request.start_semester,
+            preferences=preferences,
+            max_states=request.max_states
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error)
+        ) from error
+
+    return serialize_comparison_result(result)

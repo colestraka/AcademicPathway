@@ -38,6 +38,9 @@ from models.optimization_result import OptimizationResult
 from models.optimization_preferences import OptimizationPreferences
 from models.plan_score import PlanScore
 
+from models.plan_comparison_result import PlanComparisonResult
+from api.schemas.academic_plan import PlanComparisonResponse
+
 def serialize_requirement(
     requirement: DegreeRequirement
 ) -> DegreeRequirementResponse:
@@ -264,4 +267,36 @@ def serialize_optimization_result(
         cache_hits=result.cache_hits,
         cache_misses=result.cache_misses,
         cache_hit_rate=result.cache_hit_rate
+    )
+
+def serialize_comparison_result(
+    result: PlanComparisonResult
+) -> PlanComparisonResponse:
+    """Convert a comparison result into an API response.
+
+    Args:
+        result: Academic plan comparison result.
+
+    Returns:
+        Serialized comparison containing both planning results,
+        their scores, and percentage improvement.
+    """
+    greedy_score = None
+
+    if result.greedy_score is not None:
+        greedy_score = serialize_plan_score(
+            result.greedy_score,
+            result.preferences
+        )
+
+    return PlanComparisonResponse(
+        greedy_result=serialize_generation_result(
+            result.greedy_result
+        ),
+        greedy_score=greedy_score,
+        optimized_result=serialize_optimization_result(
+            result.optimized_result,
+            result.preferences
+        ),
+        score_improvement=result.score_improvement
     )

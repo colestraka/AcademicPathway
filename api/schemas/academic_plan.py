@@ -135,3 +135,26 @@ class PlanOptimizationResponse(BaseModel):
     cache_hits: int
     cache_misses: int
     cache_hit_rate: float
+
+class PlanComparisonRequest(PlanOptimizationRequest):
+    """Request configuration for comparing planning algorithms.
+
+    Both algorithms use the same student, degree programs,
+    starting semester, and optimization preferences.
+    """
+
+class PlanComparisonResponse(BaseModel):
+    """Results of comparing greedy and optimized academic plans.
+
+    Attributes:
+        greedy_result: Result of greedy plan generation.
+        greedy_score: Score of the greedy plan, if valid.
+        optimized_result: Result of academic plan optimization.
+        score_improvement: Percentage reduction in weighted score,
+            if both plans are valid and the greedy score is positive.
+    """
+
+    greedy_result: PlanGenerationResponse
+    greedy_score: PlanScoreResponse | None
+    optimized_result: PlanOptimizationResponse
+    score_improvement: float | None

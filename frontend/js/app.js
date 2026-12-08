@@ -1,11 +1,17 @@
 import { api } from "./api.js";
 
+import { renderCoursesPage } from "./pages/courses.js";
+
+import { renderProgramsPage } from "./pages/programs.js";
+
 import {
     initializeNavigation,
     getCurrentPage
 } from "./navigation.js";
 
 import { renderStudentsPage } from "./pages/students.js";
+
+import { renderPlannerPage } from "./pages/planner.js";
 
 /**
  * Update the displayed backend connection status.
@@ -67,6 +73,18 @@ async function handleNavigation(pageId) {
 
             case "students":
                 await renderStudentsPage(container);
+                break;
+
+            case "courses":
+                await renderCoursesPage(container);
+                break;
+
+            case "programs":
+                await renderProgramsPage(container);
+                break;
+
+            case "planner":
+                await renderPlannerPage(container);
                 break;
 
             default:

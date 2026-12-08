@@ -1,27 +1,26 @@
 /**
- * Send an HTTP request to the academic planning API.
+ * Send an HTTP request to the Academic Pathway API.
  *
- * @param {string} endpoint - API endpoint to request.
- * @param {Object} options - Optional fetch configuration.
- * @returns {Promise<any>} Parsed API response.
- * @throws {Error} If the API request fails.
+ * @param {string} endpoint - API endpoint.
+ * @param {Object} options - Fetch request options.
+ * @returns {Promise<Object|null>} API response.
  */
 export async function request(endpoint, options = {}) {
     const response = await fetch(endpoint, options);
 
+    // Convert unsuccessful HTTP responses into readable errors.
     if (!response.ok) {
         const error = await response.json().catch(() => null);
 
-        const detail = error?.detail;
+        const message =
+            typeof error?.detail === "string"
+                ? error.detail
+                : `Request failed: HTTP ${response.status}`;
 
-        throw new Error(
-            typeof detail === "string"
-                ? detail
-                : `Request failed: HTTP ${response.status}`
-        );
+        throw new Error(message);
     }
 
-    // Successful deletion requests do not contain a response body.
+    // HTTP 204 responses do not contain a response body.
     if (response.status === 204) {
         return null;
     }
@@ -31,65 +30,101 @@ export async function request(endpoint, options = {}) {
 
 
 /**
- * Provide reusable functions for communicating with the backend.
+ * Centralized API client for frontend communication.
  */
 export const api = {
 
+    // System endpoints
     getHealth() {
         return request("/health");
     },
 
+
+    // Student endpoints
     getStudents() {
         return request("/students");
     },
 
-    getCourses() {
-        return request("/courses");
-    },
-
-    getPrograms() {
-        return request("/programs");
-    },
-
-    /**
- * Create and persist a new student profile.
- */
-createStudent(student) {
-    return request("/students", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(student)
-    });
-},
-
-/**
- * Update an existing student profile.
- */
-updateStudent(studentId, student) {
-    return request(
-        `/students/${encodeURIComponent(studentId)}`,
-        {
-            method: "PUT",
+    createStudent(student) {
+        return request("/students", {
+            method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify(student)
-        }
-    );
-},
+        });
+    },
 
-/**
- * Delete an existing student profile.
- */
-deleteStudent(studentId) {
-    return request(
-        `/students/${encodeURIComponent(studentId)}`,
-        {
-            method: "DELETE"
+    updateStudent(studentId, student) {
+        return request(
+            `/students/${encodeURIComponent(studentId)}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(student)
+            }
+        );
+    },
+
+    deleteStudent(studentId) {
+        return request(
+            `/students/${encodeURIComponent(studentId)}`,
+            {
+                method: "DELETE"
+            }
+        );
+    },
+
+
+    // Course endpoints
+    getCourses() {
+        return request("/courses");
+    },
+
+
+    // Degree program endpoints
+    getPrograms() {
+        return request("/programs");
+    },
+
+
+    // Academic planning endpoints
+    generatePlan(configuration) {
+        return request("/plans/generate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(configuration)
+        });
+    },
+
+    optimizePlan(configuration) {
+        return request("/plans/optimize", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(configuration)
+        });
+    },
+
+            /**
+         * Compare greedy and optimized academic plans.
+         *
+         * @param {Object} configuration - Shared planning configuration.
+         * @returns {Promise<Object>} Academic plan comparison results.
+         */
+        comparePlans(configuration) {
+            return request("/plans/compare", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(configuration)
+            });
         }
-    );
-}
 
 };
