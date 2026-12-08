@@ -1,8 +1,11 @@
+/**
+ * Central application controller.
+ *
+ * Coordinates navigation, dashboard statistics,
+ * backend connectivity, and application initialization.
+ */
+
 import { api } from "./api.js";
-
-import { renderCoursesPage } from "./pages/courses.js";
-
-import { renderProgramsPage } from "./pages/programs.js";
 
 import {
     initializeNavigation,
@@ -10,12 +13,15 @@ import {
 } from "./navigation.js";
 
 import { renderStudentsPage } from "./pages/students.js";
-
+import { renderCoursesPage } from "./pages/courses.js";
+import { renderProgramsPage } from "./pages/programs.js";
 import { renderPlannerPage } from "./pages/planner.js";
+import { renderSavedPlansPage } from "./pages/saved-plans.js";
 
-import {
-    renderSavedPlansPage
-} from "./pages/saved-plans.js";
+
+// Identify the most recent dashboard request.
+let dashboardRequestId = 0;
+
 
 /**
  * Update the displayed backend connection status.
@@ -37,29 +43,104 @@ function updateConnectionStatus(connected) {
 
 
 /**
+ * Display an application-level error message.
+ *
+ * @param {string} message - User-facing error message.
+ */
+function displayPageError(message) {
+    const container = document.getElementById("page-content");
+
+    let errorMessage = container.querySelector(
+        ".application-error"
+    );
+
+    if (!errorMessage) {
+        errorMessage = document.createElement("div");
+
+        errorMessage.className = "application-error";
+        errorMessage.setAttribute("role", "alert");
+
+        container.prepend(errorMessage);
+    }
+
+    errorMessage.textContent = message;
+}
+
+
+/**
+ * Remove any existing application-level error.
+ */
+function clearPageError() {
+    const errorMessage = document.querySelector(
+        ".application-error"
+    );
+
+    if (errorMessage) {
+        errorMessage.remove();
+    }
+}
+
+
+/**
  * Retrieve and display application statistics.
  */
 async function loadDashboard() {
-    const [students, courses, programs] = await Promise.all([
-        api.getStudents(),
-        api.getCourses(),
-        api.getPrograms()
-    ]);
+    const currentRequest = ++dashboardRequestId;
 
-    // The user may have navigated away during the API requests.
-    if (getCurrentPage() !== "dashboard") {
-        return;
+    const studentCount = document.getElementById(
+        "student-count"
+    );
+
+    const courseCount = document.getElementById(
+        "course-count"
+    );
+
+    const programCount = document.getElementById(
+        "program-count"
+    );
+
+    studentCount.textContent = "...";
+    courseCount.textContent = "...";
+    programCount.textContent = "...";
+
+    try {
+        const [students, courses, programs] =
+            await Promise.all([
+                api.getStudents(),
+                api.getCourses(),
+                api.getPrograms()
+            ]);
+
+        // Ignore outdated requests and inactive dashboards.
+        if (
+            currentRequest !== dashboardRequestId ||
+            getCurrentPage() !== "dashboard" ||
+            !studentCount.isConnected
+        ) {
+            return;
+        }
+
+        studentCount.textContent = students.length;
+        courseCount.textContent = courses.length;
+        programCount.textContent = programs.length;
+
+    } catch (error) {
+        if (
+            currentRequest !== dashboardRequestId ||
+            getCurrentPage() !== "dashboard" ||
+            !studentCount.isConnected
+        ) {
+            return;
+        }
+
+        studentCount.textContent = "—";
+        courseCount.textContent = "—";
+        programCount.textContent = "—";
+
+        throw error;
     }
-
-    document.getElementById("student-count").textContent =
-        students.length;
-
-    document.getElementById("course-count").textContent =
-        courses.length;
-
-    document.getElementById("program-count").textContent =
-        programs.length;
 }
+
 
 /**
  * Load the data required by the selected page.
@@ -67,8 +148,15 @@ async function loadDashboard() {
  * @param {string} pageId - Selected application page.
  */
 async function handleNavigation(pageId) {
+    clearPageError();
+
+    // Invalidate pending dashboard requests when navigating.
+    dashboardRequestId++;
+
     try {
-        const container = document.getElementById("page-content");
+        const container = document.getElementById(
+            "page-content"
+        );
 
         switch (pageId) {
             case "dashboard":
@@ -101,7 +189,46 @@ async function handleNavigation(pageId) {
 
     } catch (error) {
         console.error("Page loading failed:", error);
+
+        if (getCurrentPage() === pageId) {
+            displayPageError(
+                "Unable to load this page. " +
+                "Please try again. " +
+                error.message
+            );
+        }
     }
+}
+
+
+/**
+ * Connect dashboard quick actions to the existing
+ * application navigation system.
+ */
+function initializeQuickActions() {
+    const pageContent = document.getElementById(
+        "page-content"
+    );
+
+    pageContent.addEventListener("click", event => {
+        const button = event.target.closest(
+            "[data-quick-page]"
+        );
+
+        if (!button) {
+            return;
+        }
+
+        const pageId = button.dataset.quickPage;
+
+        const navigationButton = document.querySelector(
+            `.nav-item[data-page="${pageId}"]`
+        );
+
+        if (navigationButton) {
+            navigationButton.click();
+        }
+    });
 }
 
 
@@ -110,13 +237,24 @@ async function handleNavigation(pageId) {
  */
 async function initializeApplication() {
     initializeNavigation(handleNavigation);
+    initializeQuickActions();
 
     try {
         await api.getHealth();
+
         updateConnectionStatus(true);
+
     } catch (error) {
         updateConnectionStatus(false);
+
         console.error("Backend connection failed:", error);
+
+        displayPageError(
+            "Unable to connect to the backend. " +
+            "Make sure the FastAPI server is running, " +
+            "then refresh this page."
+        );
+
         return;
     }
 

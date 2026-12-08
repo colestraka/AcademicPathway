@@ -4,18 +4,45 @@
  * @param {string} endpoint - API endpoint.
  * @param {Object} options - Fetch request options.
  * @returns {Promise<Object|null>} API response.
+ * @throws {Error} If the request or response fails.
  */
 export async function request(endpoint, options = {}) {
-    const response = await fetch(endpoint, options);
+    let response;
+
+    try {
+        response = await fetch(endpoint, options);
+
+    } catch (error) {
+        throw new Error(
+            "Unable to reach the backend. " +
+            "Make sure the API server is running.",
+            { cause: error }
+        );
+    }
 
     // Convert unsuccessful HTTP responses into readable errors.
     if (!response.ok) {
         const error = await response.json().catch(() => null);
 
-        const message =
-            typeof error?.detail === "string"
-                ? error.detail
-                : `Request failed: HTTP ${response.status}`;
+        let message = `Request failed: HTTP ${response.status}`;
+
+        if (typeof error?.detail === "string") {
+            message = error.detail;
+
+        } else if (Array.isArray(error?.detail)) {
+            // FastAPI may return multiple validation errors.
+            message = error.detail
+                .map(issue => {
+                    const field = (issue.loc ?? [])
+                        .filter(part => part !== "body")
+                        .join(".");
+
+                    return field
+                        ? `${field}: ${issue.msg}`
+                        : issue.msg;
+                })
+                .join("; ");
+        }
 
         throw new Error(message);
     }
@@ -25,7 +52,15 @@ export async function request(endpoint, options = {}) {
         return null;
     }
 
-    return response.json();
+    try {
+        return await response.json();
+
+    } catch (error) {
+        throw new Error(
+            "The backend returned an invalid JSON response.",
+            { cause: error }
+        );
+    }
 }
 
 
@@ -127,44 +162,44 @@ export const api = {
         });
     },
 
-    /**
-     * Retrieve all saved plans belonging to a student.
-     *
-     * @param {string} studentId - Student identifier.
-     * @returns {Promise<Object[]>} Saved academic plans.
-     */
-    getStudentPlans(studentId) {
-        return request(
-            `/students/${encodeURIComponent(studentId)}/plans`
-        );
-    },
+/**
+ * Retrieve all saved plans belonging to a student.
+ *
+ * @param {string} studentId - Student identifier.
+ * @returns {Promise<Object[]>} Saved academic plans.
+ */
+getStudentPlans(studentId) {
+    return request(
+        `/students/${encodeURIComponent(studentId)}/plans`
+    );
+},
 
-    /**
-     * Retrieve a specific saved academic plan.
-     *
-     * @param {string} planId - Academic plan identifier.
-     * @returns {Promise<Object>} Saved academic plan.
-     */
-    getPlan(planId) {
-        return request(
-            `/plans/${encodeURIComponent(planId)}`
-        );
-    },
+/**
+ * Retrieve a specific saved academic plan.
+ *
+ * @param {string} planId - Academic plan identifier.
+ * @returns {Promise<Object>} Saved academic plan.
+ */
+getPlan(planId) {
+    return request(
+        `/plans/${encodeURIComponent(planId)}`
+    );
+},
 
-    /**
-     * Delete a saved academic plan.
-     *
-     * @param {string} planId - Academic plan identifier.
-     * @returns {Promise<void>} Successful deletion.
-     */
-    deletePlan(planId) {
-        return request(
-            `/plans/${encodeURIComponent(planId)}`,
-            {
-                method: "DELETE"
-            }
-        );
-    },
+/**
+ * Delete a saved academic plan.
+ *
+ * @param {string} planId - Academic plan identifier.
+ * @returns {Promise<null>} Successful deletion.
+ */
+deletePlan(planId) {
+    return request(
+        `/plans/${encodeURIComponent(planId)}`,
+        {
+            method: "DELETE"
+        }
+    );
+},
 
     /**
      * Validate a saved plan against selected degree programs.

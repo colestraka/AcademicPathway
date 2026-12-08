@@ -7,6 +7,13 @@
     <title>Academic Pathway Optimizer</title>
 
     <link rel="stylesheet" href="/static/css/styles.css">
+
+    <link
+        rel="icon"
+        type="image/svg+xml"
+        href="/static/assets/favicon.svg"
+    >
+
     <script type="module" src="/static/js/app.js"></script>
 </head>
 
@@ -14,6 +21,7 @@
 
     <!-- Application navigation -->
     <aside class="sidebar">
+
         <div class="brand">
             <h2>Academic Pathway</h2>
             <p>Academic Planning Optimizer</p>
@@ -22,83 +30,256 @@
         <p class="navigation-label">WORKSPACE</p>
 
         <nav class="navigation">
-    <button class="nav-item active" data-page="dashboard">
-        Dashboard
-    </button>
 
-    <button class="nav-item" data-page="students">
-        Students
-    </button>
+            <button class="nav-item active" data-page="dashboard">
+                Dashboard
+            </button>
 
-    <button class="nav-item" data-page="courses">
-        Course Catalog
-    </button>
+            <button class="nav-item" data-page="students">
+                Students
+            </button>
 
-    <button class="nav-item" data-page="programs">
-        Degree Programs
-    </button>
+            <button class="nav-item" data-page="courses">
+                Course Catalog
+            </button>
 
-    <button class="nav-item" data-page="planner">
-        Academic Planner
-    </button>
+            <button class="nav-item" data-page="programs">
+                Degree Programs
+            </button>
 
-    <button class="nav-item" data-page="saved-plans">
-        Saved Plans
-    </button>
-</nav>
+            <button class="nav-item" data-page="planner">
+                Academic Planner
+            </button>
+
+            <button class="nav-item" data-page="saved-plans">
+                Saved Plans
+            </button>
+
+        </nav>
 
         <div class="sidebar-footer">
             Academic Pathway v1.0
         </div>
+
     </aside>
 
     <!-- Main application workspace -->
     <main class="workspace">
 
         <header class="topbar">
-            <span id="breadcrumb">Workspace / Dashboard</span>
+
+            <span id="breadcrumb">
+                Workspace / Dashboard
+            </span>
 
             <div class="connection-status" role="status">
                 <span id="status-indicator"></span>
                 <span id="api-status">Connecting...</span>
             </div>
+
         </header>
 
         <section class="page-content" id="page-content">
 
+            <!-- Dashboard introduction -->
             <div class="page-heading">
                 <h1>Dashboard</h1>
                 <p>Build your personalized pathway to graduation.</p>
             </div>
 
-            <!-- Application statistics -->
+            <section class="dashboard-hero">
+
+                <div class="dashboard-hero-content">
+
+                    <p class="dashboard-eyebrow">
+                        INTELLIGENT ACADEMIC PLANNING
+                    </p>
+
+                    <h2>Plan smarter. Graduate with confidence.</h2>
+
+                    <p>
+                        Generate, validate, and optimize academic
+                        pathways based on degree requirements,
+                        course prerequisites, and individual
+                        graduation goals.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="dashboard-hero-button"
+                        data-quick-page="planner"
+                    >
+                        Create an academic plan
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- Live application statistics -->
             <div class="stats-grid">
 
                 <article class="stat-card">
                     <p>Students</p>
                     <h2 id="student-count">—</h2>
+                    <span class="stat-description">
+                        Student profiles
+                    </span>
                 </article>
 
                 <article class="stat-card">
                     <p>Available Courses</p>
                     <h2 id="course-count">—</h2>
+                    <span class="stat-description">
+                        Courses in the catalog
+                    </span>
                 </article>
 
                 <article class="stat-card">
                     <p>Degree Programs</p>
                     <h2 id="program-count">—</h2>
+                    <span class="stat-description">
+                        Available academic programs
+                    </span>
                 </article>
 
             </div>
 
-            <section class="panel">
-                <h2>Welcome to Academic Pathway</h2>
+            <!-- Frequently used application features -->
+            <section class="panel dashboard-section">
 
-                <p>
-                    Generate, validate, and optimize academic plans
-                    based on degree requirements, course prerequisites,
-                    and individual graduation goals.
-                </p>
+                <div class="panel-header">
+                    <h2>Quick actions</h2>
+                </div>
+
+                <div class="quick-actions-grid">
+
+                    <button
+                        type="button"
+                        class="quick-action-card"
+                        data-quick-page="planner"
+                    >
+                        <h3>Create an academic plan</h3>
+                        <p>
+                            Generate a personalized semester schedule.
+                        </p>
+                        <span>Open planner &rarr;</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="quick-action-card"
+                        data-quick-page="students"
+                    >
+                        <h3>Manage students</h3>
+                        <p>
+                            Create and update student profiles.
+                        </p>
+                        <span>Manage students &rarr;</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="quick-action-card"
+                        data-quick-page="courses"
+                    >
+                        <h3>Explore courses</h3>
+                        <p>
+                            Browse courses, prerequisites,
+                            and semester availability.
+                        </p>
+                        <span>Browse catalog &rarr;</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="quick-action-card"
+                        data-quick-page="programs"
+                    >
+                        <h3>Explore degree programs</h3>
+                        <p>
+                            Review required courses, electives,
+                            and credit requirements.
+                        </p>
+                        <span>View programs &rarr;</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="quick-action-card"
+                        data-quick-page="saved-plans"
+                    >
+                        <h3>View saved plans</h3>
+                        <p>
+                            Retrieve and validate previously
+                            generated academic plans.
+                        </p>
+                        <span>View saved plans &rarr;</span>
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- Overview of supported planning algorithms -->
+            <section class="panel dashboard-section">
+
+                <div class="panel-header">
+                    <h2>Planning algorithms</h2>
+                </div>
+
+                <div class="algorithm-overview-grid">
+
+                    <article class="algorithm-overview-card">
+
+                        <span class="algorithm-label">
+                            GREEDY
+                        </span>
+
+                        <h3>Greedy scheduling</h3>
+
+                        <p>
+                            Quickly generate academic plans using
+                            prerequisite dependencies, course
+                            availability, and credit constraints.
+                        </p>
+
+                    </article>
+
+                    <article class="algorithm-overview-card">
+
+                        <span class="algorithm-label">
+                            OPTIMIZATION
+                        </span>
+
+                        <h3>Branch-and-bound optimization</h3>
+
+                        <p>
+                            Explore alternative schedules using
+                            constraint pruning and customizable
+                            optimization preferences.
+                        </p>
+
+                    </article>
+
+                    <article class="algorithm-overview-card">
+
+                        <span class="algorithm-label">
+                            COMPARISON
+                        </span>
+
+                        <h3>Algorithm comparison</h3>
+
+                        <p>
+                            Compare greedy and optimized plans
+                            side by side using weighted scores,
+                            semester counts, and credit totals.
+                        </p>
+
+                    </article>
+
+                </div>
+
             </section>
 
         </section>

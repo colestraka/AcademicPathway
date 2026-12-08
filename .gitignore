@@ -24,3 +24,9 @@ Thumbs.db
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Test coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
