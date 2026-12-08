@@ -13,6 +13,10 @@ import { renderStudentsPage } from "./pages/students.js";
 
 import { renderPlannerPage } from "./pages/planner.js";
 
+import {
+    renderSavedPlansPage
+} from "./pages/saved-plans.js";
+
 /**
  * Update the displayed backend connection status.
  *
@@ -85,6 +89,10 @@ async function handleNavigation(pageId) {
 
             case "planner":
                 await renderPlannerPage(container);
+                break;
+
+            case "saved-plans":
+                await renderSavedPlansPage(container);
                 break;
 
             default:

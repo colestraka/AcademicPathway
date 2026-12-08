@@ -1436,3 +1436,54 @@ button:disabled {
         grid-template-columns: 1fr;
     }
 }
+
+/* Saved academic plans */
+#saved-plans-list {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(280px, 100%), 1fr)
+    );
+    gap: 16px;
+}
+
+.saved-plan-card {
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+    background-color: var(--color-surface);
+}
+
+.saved-plan-card h3 {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
+}
+
+.saved-plan-student {
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.saved-plan-summary {
+    display: grid;
+    gap: 10px;
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+#saved-plans-count {
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+#saved-plan-details {
+    margin-top: 24px;
+}
+
+.saved-plan-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}

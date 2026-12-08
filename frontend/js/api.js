@@ -111,20 +111,80 @@ export const api = {
         });
     },
 
-            /**
-         * Compare greedy and optimized academic plans.
-         *
-         * @param {Object} configuration - Shared planning configuration.
-         * @returns {Promise<Object>} Academic plan comparison results.
-         */
-        comparePlans(configuration) {
-            return request("/plans/compare", {
+        /**
+     * Compare greedy and optimized academic plans.
+     *
+     * @param {Object} configuration - Planning configuration.
+     * @returns {Promise<Object>} Comparison results.
+     */
+    comparePlans(configuration) {
+        return request("/plans/compare", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(configuration)
+        });
+    },
+
+    /**
+     * Retrieve all saved plans belonging to a student.
+     *
+     * @param {string} studentId - Student identifier.
+     * @returns {Promise<Object[]>} Saved academic plans.
+     */
+    getStudentPlans(studentId) {
+        return request(
+            `/students/${encodeURIComponent(studentId)}/plans`
+        );
+    },
+
+    /**
+     * Retrieve a specific saved academic plan.
+     *
+     * @param {string} planId - Academic plan identifier.
+     * @returns {Promise<Object>} Saved academic plan.
+     */
+    getPlan(planId) {
+        return request(
+            `/plans/${encodeURIComponent(planId)}`
+        );
+    },
+
+    /**
+     * Delete a saved academic plan.
+     *
+     * @param {string} planId - Academic plan identifier.
+     * @returns {Promise<void>} Successful deletion.
+     */
+    deletePlan(planId) {
+        return request(
+            `/plans/${encodeURIComponent(planId)}`,
+            {
+                method: "DELETE"
+            }
+        );
+    },
+
+    /**
+     * Validate a saved plan against selected degree programs.
+     *
+     * @param {string} planId - Academic plan identifier.
+     * @param {string[]} programIds - Degree program identifiers.
+     * @returns {Promise<Object>} Validation results.
+     */
+    validatePlan(planId, programIds) {
+        return request(
+            `/plans/${encodeURIComponent(planId)}/validate`,
+            {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify(configuration)
-            });
-        }
-
+                body: JSON.stringify({
+                    program_ids: programIds
+                })
+            }
+        );
+    }
 };
