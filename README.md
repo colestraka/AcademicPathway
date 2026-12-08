@@ -1,344 +1,250 @@
 # Academic Pathway Optimizer
 
+A full-stack academic planning application that generates, validates, and optimizes multi-semester degree plans using graph algorithms, constraint-based scheduling, and multi-objective optimization.
+
+**Python | FastAPI | SQLite | JavaScript | HTML | CSS | Pytest**
+
 ## Overview
 
-Academic Pathway Optimizer is an academic planning application designed to help college students create efficient multi-semester degree plans while satisfying academic requirements, course prerequisites, course availability, and credit constraints.
+Academic Pathway Optimizer helps college students create efficient academic plans while satisfying degree requirements, course prerequisites, semester availability, graduation deadlines, and credit constraints.
+
+The application provides two planning approaches: a greedy generation algorithm for efficient scheduling and a recursive optimization algorithm that explores alternative schedules based on configurable student preferences.
+
+An interactive web interface allows users to manage student profiles, explore courses and degree programs, generate academic plans, compare algorithms, and save results.
 
 ## Motivation
 
-Planning a college education can be challenging, particularly for students pursuing multiple majors or minors. This project aims to simplify academic planning through automated scheduling and optimization algorithms.
+Planning a college education can be challenging, particularly for students pursuing multiple majors or minors.
 
-## Planned Features
+This project was developed to explore how computer science concepts, including graph theory, data structures, search algorithms, optimization, and database design, can be applied to a practical academic planning problem.
 
-- Course catalog management
-- Prerequisite validation
-- Semester credit management
-- Multi-semester academic plan generation
-- Course availability validation
-- Academic requirement tracking
-- Schedule optimization
-- Interactive web interface
+## Features
 
-## Planned Technologies
+### Student and Academic Management
 
-- Python
-- SQLite
-- FastAPI
-- HTML, CSS, and JavaScript
-- Pytest
-- Git and GitHub
-
-## Development Standards
-
-This project follows software engineering practices focused on
-readability, maintainability, correctness, and scalability.
-
-- PEP 8 Python coding conventions
-- Google-style docstrings
-- Type hints for function parameters and return values
-- Meaningful comments explaining non-obvious logic
-- Separation of concerns and modular architecture
-- Automated unit testing with Pytest
-- Reusable test fixtures
-- Incremental development and descriptive Git commits
-
-## Project Status
-
-Currently in development.
-
-### Automated Testing
-
-The project uses pytest for automated unit and integration testing.
-
-| Component | Tests |
-|---|---:|
-| Course | 6 |
-| CourseCatalog | 18 |
-| PrerequisiteGraph | 48 |
-| Student | 41 |
-| DegreeRequirement | 46 |
-| DegreeProgram | 39 |
-| SemesterPlan | 59 |
-| AcademicPlan | 64 |
-| ValidationResult | 18 |
-| PlanValidator | 31 |
-| PlanGenerator | 192 |
-| PlanGenerationResult | 12 |
-| OptimizationPreferences | 99 |
-| PlanScore | 146 |
-| PlanScorer | 229 |
-| SearchState | 101 |
-| PlanOptimizer | 373 |
-| OptimizationResult | 26 |
-| **Total** | **1,548** |
-
-### Completed
-- Initial project setup and GitHub integration
-- Organized project package structure
-- Implemented Course class with type hints
-- Semester availability checking
-- Prerequisite detection and eligibility checking
-- Automated unit testing with Pytest
-- Six passing unit tests covering core Course functionality
-- Refactored unit tests using reusable Pytest fixtures
-
-- Course catalog management using hash-based dictionaries
-- Course insertion, retrieval, and removal
-- Duplicate course ID prevention
-- Semester availability filtering
-- Academic requirement filtering
-- Prerequisite-based course eligibility
-- Shared Pytest fixtures using conftest.py
-- 24 automated unit tests
-
-### Prerequisite Graph
-- Directed graph representation of course prerequisites.
-- Forward and reverse adjacency lists using dictionaries and sets.
-- Validation of missing prerequisite references.
-- Direct prerequisite and dependent course retrieval.
-- Recursive depth-first search for indirect prerequisites.
-- Circular dependency detection using DFS.
-- Topological sorting using Kahn's algorithm.
-- Efficient queue operations using collections.deque.
-- O(V + E) graph traversal and topological sorting.
-- Automated testing of graph algorithms and edge cases.
-
-### Student Model
-- Support for multiple majors and minors.
-- Completed course tracking using sets.
-- Custom graduation year and semester.
-- Configurable minimum and maximum semester credit limits.
-- Constructor validation and input normalization.
-- Defensive copying of mutable collections.
-- Major, minor, and completed course management.
-- Completed credit calculation through CourseCatalog integration.
-- Efficient completed course membership checks.
-
-### Degree Requirements
-- Abstract base class defining a shared requirement interface.
-- Inheritance and polymorphic requirement evaluation.
-- Required course requirements using set subsets.
-- Elective requirements using set intersection.
-- Credit requirements using CourseCatalog integration.
-- Constructor validation and defensive copying.
-- Abstract method enforcement.
-- Extensible architecture following the Open-Closed Principle.
-
-### Degree Program Management
-
-- Supports majors, minors, and general education programs.
-- Uses enumerations to represent academic program types.
-- Stores degree requirements in a dictionary for efficient retrieval.
-- Supports adding, removing, and retrieving degree requirements.
-- Evaluates program completion through polymorphic requirement evaluation.
-- Identifies satisfied and unsatisfied requirements.
-- Calculates requirement completion percentages.
-- Validates course references and credit requirement feasibility.
-- Uses inheritance to share common validation logic.
-- Follows the Single Responsibility and Open-Closed principles.
-
-### Semester Planning
-
-- Represents individual academic semesters and calendar years.
-- Stores scheduled courses using dictionaries.
-- Prevents duplicate course scheduling within a semester.
-- Enforces semester-specific course availability.
-- Enforces maximum credit limits during course scheduling.
-- Dynamically calculates total credits and remaining capacity.
-- Validates minimum and maximum credit requirements.
-- Supports intermediate schedules for future backtracking algorithms.
-- Separates course eligibility checks from schedule modification.
-- Includes comprehensive input validation and error handling.
+- Create, edit, and delete student profiles.
+- Track completed coursework.
+- Support multiple majors, minors, and degree programs.
+- Browse and filter the course catalog.
+- Explore degree requirements.
+- Configure graduation deadlines and semester credit limits.
 
 ### Academic Planning
 
-- Supports multi-semester academic plans.
-- Uses composite dictionary keys for efficient semester retrieval.
-- Implements custom chronological sorting.
-- Supports semester addition, removal, and retrieval.
-- Dynamically calculates total planned credits.
-- Retrieves unique scheduled course identifiers.
-- Locates courses across multiple semesters.
-- Determines which courses are scheduled before a specified semester.
-- Supports multiple alternative plans for individual students.
-- Includes comprehensive unit testing and input validation.
+- Automatically generate multi-semester academic plans.
+- Resolve direct and indirect course prerequisites.
+- Enforce semester-specific course availability.
+- Enforce semester credit constraints.
+- Detect scheduling conflicts and duplicate courses.
+- Evaluate projected degree requirement completion.
+- Provide structured validation results.
 
-### Academic Plan Validation
+### Plan Optimization
 
-The PlanValidator evaluates multi-semester academic plans
-against academic constraints and produces structured
-validation results.
+- Explore alternative academic schedules.
+- Customize six optimization objectives.
+- Compare greedy and optimized academic plans.
+- Display optimization scores and individual penalties.
+- Report search statistics and cache performance.
+- Configure search limits.
+- Report whether the modeled search completed.
 
-Supported validation rules:
-- Student and academic plan association
-- Graduation deadlines
-- Semester credit limits
-- Course existence and semester availability
-- Duplicate course detection
-- Previously completed course detection
-- Prerequisite satisfaction and chronological ordering
-- Projected degree requirement completion
+### Web Application
 
-Implementation concepts:
-- Dependency injection
-- Encapsulation and abstraction
-- Single Responsibility Principle
-- Enumerations and immutable dataclasses
-- Set operations and efficient membership checks
-- Shallow copying and state preservation
-- Polymorphic degree requirement evaluation
-- Structured validation reporting
+- Interactive dashboard.
+- Student management interface.
+- Searchable course catalog.
+- Degree program explorer.
+- Academic planning workspace.
+- Side-by-side algorithm comparison.
+- Saved academic plan management.
+- Responsive interface and structured error handling.
 
-## Automatic Academic Plan Generation
+## Technology Stack
 
-The planning engine automatically generates multi-semester
-academic plans based on student records, degree requirements,
-course prerequisites, semester availability, graduation
-deadlines, and credit constraints.
+| Technology | Purpose |
+|---|---|
+| Python 3.14 | Core application and algorithms |
+| FastAPI | REST API and backend communication |
+| Pydantic | Request and response validation |
+| SQLite | Relational database persistence |
+| HTML5 | Frontend structure |
+| CSS3 | Styling and responsive layouts |
+| JavaScript | Frontend interaction and API communication |
+| Pytest | Automated unit and integration testing |
+| pytest-cov | Statement and branch coverage |
+| Git and GitHub | Version control |
 
-The generation algorithm utilizes:
+## Application Architecture
 
-- Directed prerequisite graphs
-- Depth-first search (DFS)
-- Memoization
-- Greedy course selection
-- Normalized requirement contribution scoring
-- Prerequisite chain analysis
-- Multi-criteria scheduling priorities
-- Deterministic sorting
-- Independent plan validation
+The application follows a layered architecture that separates domain modeling, algorithm implementation, database persistence, business logic, and presentation.
 
-Generated plans include scheduled courses, semester credit
-totals, unscheduled courses, validation issues, and overall
-generation success.
+```mermaid
+flowchart TD
+    A[Web Interface] --> B[FastAPI REST API]
+    B --> C[Academic Planning Service]
+    C --> D[Planning Algorithms]
+    C --> E[Repositories]
+    D --> F[Domain Models]
+    E --> F
+    E --> G[SQLite Database]
+```
 
-The current implementation establishes a greedy scheduling
-baseline. Future optimization will explore alternative
-schedules and improve solution quality.
+| Layer | Responsibility |
+|---|---|
+| Models | Academic domain objects and business constraints |
+| Algorithms | Prerequisite analysis, generation, validation, and optimization |
+| Database | SQLite connections and relational schema |
+| Repositories | Database operations and object reconstruction |
+| Services | Coordination of planning algorithms and persistence |
+| API | HTTP endpoints and data serialization |
+| Frontend | User interaction and academic plan visualization |
 
-## Academic Plan Optimization
+### Project Structure
 
-The Academic Pathway Optimizer supports two approaches
-to academic planning:
+```text
+AcademicPathway/
+├── algorithms/
+├── api/
+│   ├── routes/
+│   └── schemas/
+├── database/
+├── docs/
+├── frontend/
+│   ├── assets/
+│   ├── css/
+│   └── js/
+│       ├── components/
+│       └── pages/
+├── models/
+├── repositories/
+├── services/
+├── tests/
+├── main.py
+├── database_demo.py
+├── seed_database.py
+├── requirements.txt
+└── README.md
+```
 
-- Greedy academic plan generation
-- Recursive backtracking optimization
+## Algorithms and Technical Implementation
 
-The greedy algorithm prioritizes computational efficiency
-and quickly generates academic plans using prerequisite
-relationships, course availability, and degree requirements.
+### Prerequisite Graph
 
-The optimization algorithm explores alternative academic
-pathways to identify the best-scoring valid plan according
-to configurable student preferences.
+Course prerequisites are represented using a directed graph with forward and reverse adjacency structures.
 
-### Optimization Features
+Implemented graph operations include:
 
-- Recursive backtracking
-- Immutable search states
-- Configurable objective weights
-- Normalized multi-objective scoring
-- Deterministic tie-breaking
-- Semester combination generation
-- Credit constraint enforcement
-- Prerequisite enforcement
-- Multiple degree program support
-- Configurable search limits
-- Search completion and optimality reporting
-- Search performance statistics
+- Depth-first search (DFS).
+- Direct and indirect prerequisite retrieval.
+- Dependent course analysis.
+- Circular dependency detection.
+- Topological sorting using Kahn's algorithm.
+- Memoized longest prerequisite chain analysis.
 
-### Optimization Objectives
+Standard graph traversal and topological sorting operate in O(V + E) time, where V represents courses and E represents prerequisite relationships.
 
-Academic plans are evaluated using six configurable
-objectives:
+Dictionaries and sets provide efficient graph representation, membership checking, and course retrieval.
 
-1. Early graduation
-2. Balanced semester workloads
-3. Minimization of additional courses
-4. Minimization of additional credits
-5. Reduced heavy semester workloads
-6. Alignment with desired graduation dates
+### Greedy Plan Generation
 
-Each objective produces a normalized penalty between
-0 and 1. A weighted average determines the overall
-optimization score, with lower scores representing
-more desirable academic plans.
+The greedy planning algorithm generates academic schedules by selecting courses that contribute toward outstanding degree requirements.
 
-### Search Limitations
+The generation process:
 
-The current optimizer uses recursive backtracking
-to explore feasible semester combinations.
+1. Identify unsatisfied degree requirements.
+2. Determine mandatory courses.
+3. Resolve missing prerequisites.
+4. Score elective and credit requirement candidates.
+5. Select courses based on normalized requirement contributions.
+6. Prioritize courses according to prerequisite chains and availability.
+7. Schedule eligible courses within semester credit constraints.
+8. Validate the resulting academic plan.
 
-Optimality is guaranteed within the defined search
-space when the search completes successfully.
+The greedy approach provides a computationally efficient baseline but does not guarantee a globally optimal schedule.
 
-Large course catalogs may require significant
-computational resources. Additional constraint pruning,
-memoization, and branch-and-bound techniques are planned
-to improve search efficiency.
+### Academic Plan Optimization
 
-## Database Persistence
+The optimization engine uses recursive backtracking to explore alternative semester schedules and identify valid plans with lower weighted penalty scores.
 
-Academic Pathway uses SQLite to persist academic information
-through a modular repository layer.
+Implemented optimization techniques include:
 
-Supported persistent entities:
+- Immutable search states.
+- Recursive backtracking.
+- Feasible semester combination generation.
+- Constraint-based pruning.
+- Branch-and-bound optimization.
+- Memoized feasibility analysis.
+- Deterministic course ordering.
+- Configurable search-state budgets.
+- Independent validation of candidate plans.
 
-- Courses and prerequisite relationships
-- Course availability and requirement classifications
-- Student profiles and completed coursework
-- Degree programs and polymorphic degree requirements
-- Academic plans and semester schedules
+Constraint pruning eliminates branches that cannot satisfy remaining academic requirements. Branch-and-bound eliminates branches whose estimated lower-bound score cannot improve the best solution found.
 
-The repository layer supports CRUD operations, foreign key
-constraints, cascading deletion, and transactional updates.
+Optimality is reported within the implemented search model when the search completes successfully. If the search budget is exhausted, the optimizer reports the best valid solution found, if one exists.
+
+### Multi-Objective Scoring
+
+Academic plans are evaluated using six configurable objectives.
+
+| Objective | Purpose |
+|---|---|
+| Early graduation | Reduce the number of semesters required |
+| Workload balance | Encourage consistent semester credit loads |
+| Additional courses | Favor fewer additional courses |
+| Additional credits | Favor fewer additional credits |
+| Heavy workloads | Penalize high semester credit utilization |
+| Graduation alignment | Finish closer to the desired graduation date |
+
+Each objective produces a normalized penalty between 0 and 1.
+
+The overall score is calculated as a weighted average:
+
+```text
+Weighted Score = Sum(Weight × Penalty) / Sum(Weights)
+```
+
+When all objective weights are zero, the overall score is zero.
+
+Lower scores represent more desirable academic plans according to the selected preferences.
+
+Course and credit penalties serve as proxies for minimizing additional coursework rather than directly measuring unnecessary courses.
+
+### Algorithm Comparison
+
+The application supports side-by-side comparison of greedy and optimized academic plans.
+
+Comparison results include:
+
+- Number of semesters.
+- Number of scheduled courses.
+- Total planned credits.
+- Academic plan validity.
+- Weighted optimization scores.
+- Percentage score improvement when defined.
+- Search completion and performance statistics.
+
+Additional optimization benchmark documentation is available in the [Optimization Benchmarks](docs/OPTIMIZATION_BENCHMARKS.md) document.
+
+## Database Design
+
+SQLite provides persistent storage through a modular repository layer.
+
+Stored academic information includes:
+
+- Courses and prerequisite relationships.
+- Course availability and requirement classifications.
+- Student profiles and completed coursework.
+- Degree programs and degree requirements.
+- Academic plans and semester schedules.
+
+The persistence layer uses relational tables, foreign key constraints, cascading deletion, transactional operations, and object reconstruction.
+
+Repository classes separate database operations from the core planning algorithms.
 
 ## REST API
 
-The Academic Pathway Optimizer provides a REST API built with FastAPI, connecting the academic planning engine to external clients through standardized JSON requests and responses.
-
-### API Features
-
-- Course catalog retrieval
-- Degree program and requirement retrieval
-- Student management through CRUD operations
-- Academic plan retrieval and deletion
-- Academic plan validation
-- Automatic academic plan generation
-- Configurable academic plan optimization
-- SQLite-backed persistence
-- Pydantic request and response validation
-- Interactive OpenAPI documentation
-- Automated API integration testing
-
-### Running the API
-
-Install project dependencies:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Initialize and populate the database with demonstration data:
-
-```bash
-python seed_database.py
-```
-
-Start the development server:
-
-```bash
-python -m uvicorn api.app:app --reload
-```
-
-### API Documentation
-
-| Resource | URL |
-|---|---|
-| API Root | http://127.0.0.1:8000/ |
-| Health Check | http://127.0.0.1:8000/health |
-| Swagger UI | http://127.0.0.1:8000/docs |
-| ReDoc | http://127.0.0.1:8000/redoc |
+The backend exposes REST endpoints using FastAPI and JSON-based communication.
 
 ### API Endpoints
 
@@ -346,47 +252,94 @@ python -m uvicorn api.app:app --reload
 |---|---|---|
 | GET | `/` | Application information |
 | GET | `/health` | API health check |
+| GET | `/app` | Web application |
 | GET | `/courses` | Retrieve all courses |
 | GET | `/courses/{course_id}` | Retrieve a course |
-| GET | `/programs` | Retrieve all degree programs |
+| GET | `/programs` | Retrieve degree programs |
 | GET | `/programs/{program_id}` | Retrieve a degree program |
 | GET | `/students` | Retrieve all students |
 | GET | `/students/{student_id}` | Retrieve a student |
 | POST | `/students` | Create a student |
 | PUT | `/students/{student_id}` | Update a student |
 | DELETE | `/students/{student_id}` | Delete a student |
-| GET | `/students/{student_id}/plans` | Retrieve a student's saved plans |
+| GET | `/students/{student_id}/plans` | Retrieve saved student plans |
 | GET | `/plans/{plan_id}` | Retrieve an academic plan |
 | DELETE | `/plans/{plan_id}` | Delete an academic plan |
 | POST | `/plans/{plan_id}/validate` | Validate an academic plan |
 | POST | `/plans/generate` | Generate an academic plan |
 | POST | `/plans/optimize` | Optimize an academic plan |
+| POST | `/plans/compare` | Compare planning algorithms |
 
-### Current Limitations
+Interactive API documentation is automatically generated using OpenAPI and Swagger UI.
 
-- The application uses demonstration academic data.
-- Authentication and authorization are not yet implemented.
-- The API is intended for local development.
-- Planning requests support a maximum horizon of 20 semesters.
-- API optimization requests currently support catalogs containing at most 16 courses and a maximum search budget of 100,000 states.
-- Optimization limits do not guarantee a fixed execution time.
-- Larger academic catalogs will require additional optimization improvements.
+## Getting Started
 
-## Application Architecture
+### Prerequisites
 
-| Layer | Responsibility |
+- Python 3.14
+- Git
+- A modern web browser
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/colestraka/AcademicPathway.git
+cd AcademicPathway
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment on Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+On macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 4. Initialize the Database
+
+Populate the SQLite database with demonstration academic data.
+
+```bash
+python seed_database.py
+```
+
+### 5. Start the Application
+
+```bash
+python -m uvicorn api.app:app --reload
+```
+
+### 6. Open the Application
+
+| Resource | URL |
 |---|---|
-| Models | Academic domain objects |
-| Algorithms | Planning, validation, and optimization |
-| Database | SQLite connections and relational schema |
-| Repositories | Persistent storage and object reconstruction |
-| Services | Coordination of planning and persistence |
-| API | HTTP communication (planned) |
-| Frontend | Interactive user interface (planned) |
+| Web Application | http://127.0.0.1:8000/app |
+| API Root | http://127.0.0.1:8000/ |
+| Swagger UI | http://127.0.0.1:8000/docs |
+| ReDoc | http://127.0.0.1:8000/redoc |
+| Health Check | http://127.0.0.1:8000/health |
 
-## Running the Application
+## Additional Demonstrations
 
-### In-Memory Demonstration
+### In-Memory Planning Demonstration
+
+Run the planning algorithms without database persistence.
 
 ```bash
 python main.py
@@ -394,22 +347,127 @@ python main.py
 
 ### Database-Backed Demonstration
 
+Initialize demonstration data, generate an academic plan, save it to SQLite, and retrieve it for validation.
+
 ```bash
 python database_demo.py
 ```
 
-The database-backed demonstration initializes a SQLite
-database, populates sample academic information, generates
-an academic plan, saves it, and retrieves it for validation.
+## Application Screenshots
+
+### Student Management
+
+Create and manage student profiles, completed coursework, graduation targets, and semester credit constraints.
+
+![Student Management](docs/screenshots/students.png)
+
+### Academic Planner
+
+Configure academic requirements, select planning algorithms, and customize six optimization objectives.
+
+![Academic Planner](docs/screenshots/planner.png)
+
+### Algorithm Comparison
+
+Compare greedy and branch-and-bound planning results using weighted optimization scores, semester counts, course totals, and credit distributions.
+
+![Algorithm Comparison](docs/screenshots/comparison.png)
+
+### Saved Academic Plans
+
+Retrieve, visualize, validate, and manage academic plans stored in the SQLite database.
+
+![Saved Academic Plans](docs/screenshots/saved-plans.png)
 
 
-### Up Next
-- Multi-semester plan generation
-- Schedule optimization
-- SQLite database integration
-- FastAPI backend
-- Web-based user interface
+## Automated Testing
+
+The project uses Pytest for automated unit and integration testing.
+
+The test suite evaluates domain models, graph algorithms, scheduling constraints, optimization behavior, database repositories, application services, and REST API endpoints.
+
+### Testing Results
+
+| Metric | Result |
+|---|---:|
+| Passing tests | 1,735 |
+| Failed tests | 0 |
+| Overall Python coverage | 96% |
+| Statements analyzed | 2,099 |
+| Observed execution time | 8.55 seconds |
+
+### Core Algorithm Coverage
+
+| Component | Coverage |
+|---|---:|
+| Prerequisite Graph | 100% |
+| Plan Validator | 100% |
+| Plan Scorer | 100% |
+| Plan Generator | 99% |
+| Plan Optimizer | 99% |
+
+Coverage includes statement and branch analysis across the Python application packages. Frontend JavaScript is not included in these coverage measurements.
+
+### Run Tests
+
+```bash
+python -m pytest -q
+```
+
+### Run Coverage Analysis
+
+```bash
+python -m pytest --cov=models --cov=algorithms --cov=database --cov=repositories --cov=services --cov=api --cov-branch --cov-report=term-missing -q
+```
+
+## Software Engineering Practices
+
+The project emphasizes readability, maintainability, correctness, and separation of concerns.
+
+Development practices include:
+
+- PEP 8 Python coding conventions.
+- Google-style docstrings.
+- Function and method type hints.
+- Object-oriented programming.
+- Abstract classes and polymorphism.
+- Immutable dataclasses.
+- Dependency injection.
+- Repository and service design patterns.
+- Defensive copying and input validation.
+- Reusable test fixtures and parameterized tests.
+- Incremental development and descriptive Git commits.
+
+## Current Limitations
+
+- The application uses fictional demonstration academic data.
+- University catalog and student information system integrations are not implemented.
+- Authentication and authorization are not implemented.
+- The application is intended for local demonstration and development.
+- API planning requests support a maximum horizon of 20 semesters.
+- API optimization requests currently support catalogs containing at most 16 courses.
+- API optimization requests support a maximum search budget of 100,000 states.
+- Search-state limits do not guarantee a fixed execution time.
+- Optimization guarantees apply only within the implemented search model.
+- Frontend functionality has been manually tested rather than covered by an automated browser test suite.
+
+## Future Improvements
+
+Potential extensions include:
+
+- Real university course catalog integration.
+- Improved optimization scalability.
+- Support for alternative prerequisite structures.
+- Additional academic scheduling constraints.
+- User authentication and authorization.
+- Automated frontend testing.
+- Academic plan export functionality.
+- Production deployment.
 
 ## Author
 
-Cole Straka
+**Cole Straka**
+
+Computer Science and Music Performance student at Gustavus Adolphus College.
+
+GitHub: [colestraka](https://github.com/colestraka)
